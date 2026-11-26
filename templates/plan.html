@@ -94,23 +94,10 @@
             </section>
 
             {% if mode != "view" %}
-            {# Filled by panel.js. Hidden until an item is selected. #}
-            <section id="selection" hidden>
-                <h2 class="planner-heading">Selected</h2>
-                <p class="mb-0 fw-semibold" id="selection-name"></p>
-                <p class="small text-body-secondary mb-1" id="selection-size"></p>
-                <p class="small mb-1 issue-text" id="selection-issue" hidden></p>
-                {# Why the last action didn't happen, e.g. no room to turn (layout.js). #}
-                <p class="small mb-1 text-danger" id="selection-note" role="status" hidden></p>
-                <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="rotate-button">Rotate 90°</button>
-                    <button type="button" class="btn btn-sm btn-outline-danger" id="delete-button">Delete</button>
-                </div>
-                <p class="small text-body-secondary mb-0">
-                    Drag to move, even over other furniture: let go on top of something and it slides to the nearest free spot. Walls are solid: hold <kbd>Shift</kbd> while dragging to take it into another room. <kbd>R</kbd> turns, arrow keys nudge 1 in
-                    (<kbd>Shift</kbd> for 6 in), <kbd>Delete</kbd> removes, <kbd>Esc</kbd> deselects.
-                </p>
-            </section>
+            {# The selected item's name, size, issue and Rotate/Delete float above
+               it in the 3D view (itemTools.js). This line repeats them for screen
+               readers, which announce it whenever it changes (panel.js). #}
+            <p id="selection-status" class="visually-hidden" role="status" aria-live="polite"></p>
             <section>
                 <h2 class="planner-heading">Harvard furniture</h2>
                 <div class="catalog-grid" id="catalog-harvard"></div>
@@ -157,10 +144,18 @@
             </section>
             <section>
                 <h2 class="planner-heading">Moving around</h2>
-                <p class="small text-body-secondary mb-0">
+                <p class="small text-body-secondary mb-2">
                     Drag the room to turn it. Scroll or pinch to zoom.
                     Right-drag or two-finger drag to slide the view.
                 </p>
+                {% if mode != "view" %}
+                    <p class="small text-body-secondary mb-0">
+                        Click a piece to select it: its size and Rotate / Delete appear above it.
+                        Drag to move it, even over other furniture: let go on top of something and it slides to the nearest free spot.
+                        Walls are solid: hold <kbd>Shift</kbd> while dragging to take it into another room.
+                        <kbd>R</kbd> turns, arrow keys nudge 1 in (<kbd>Shift</kbd> for 6 in), <kbd>Delete</kbd> removes, <kbd>Esc</kbd> deselects.
+                    </p>
+                {% endif %}
             </section>
         </aside>
 
@@ -182,7 +177,12 @@
             {% if mode != "view" %}
                 {# Rotate and Delete just above the selected item; itemTools.js moves
                    it there every frame. The icons are drawn inline as SVG. #}
-                <div id="item-tools" class="item-tools" role="toolbar" aria-label="Selected item" hidden>
+                <div id="item-tools" class="item-tools" role="group" aria-label="Selected item" hidden>
+                    <div class="item-tools-row">
+                    <div class="item-tools-text">
+                        <span class="item-tools-name" id="item-tools-name"></span>
+                        <span class="item-tools-size" id="item-tools-size"></span>
+                    </div>
                     <button type="button" class="btn" data-tool="rotate" aria-label="Rotate 90°" title="Rotate 90° (R)">
                         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"
                              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -195,6 +195,11 @@
                             <path d="M2.5 4h11M6.2 4V2.5h3.6V4M4 4l.7 9.5h6.6L12 4M6.6 6.8v4.2M9.4 6.8v4.2"/>
                         </svg>
                     </button>
+                    </div>
+                    {# Why it doesn't fit ("Blocks the door"), and why the last action
+                       didn't happen ("No room to turn it here"). #}
+                    <p class="item-tools-issue" id="item-tools-issue" hidden></p>
+                    <p class="item-tools-note" id="item-tools-note" hidden></p>
                 </div>
             {% endif %}
             {# "Everything fits" or "N items don't fit" (SPEC.md 4.5 rule 8); panel.js

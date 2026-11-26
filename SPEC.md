@@ -548,7 +548,7 @@ A suite's rooms are drawn together in one plan. Every wall, between rooms or out
   - Overlaps are still flagged by `rules.evaluate`, for those cases.
 - **Rotate:** button and the R key, 90° clockwise. If the turned item would hit other furniture, it doesn't turn, and the panel says what it would hit.
 - **Delete:** button and Delete/Backspace.
-- *(Added 2026-11-26.)* **Item toolbar:** Rotate and Delete buttons float just above the selected item in the 3D view (`planner/itemTools.js`), following it as it moves and as the view turns. They do the same as the panel's buttons. Not shown on share pages.
+- *(Added 2026-11-26.)* **Item card:** a small card floats just above the selected item in the 3D view (`planner/itemTools.js`), following it as it moves and as the view turns, and kept inside the view near the edges. It shows the item's name and size, Rotate and Delete buttons, its issue ("⚠ Blocks the door"), and any note ("No room to turn it here…"). It replaced the side panel's "Selected" section. A visually hidden status line in the panel repeats it for screen readers. Not shown on share pages.
 - **Keyboard move:** arrow keys move the selected item 1 in, Shift + arrow 6 in.
 - **Escape** clears the selection. Clicking empty floor without dragging clears it too.
 - Touch works through pointer events; set `touch-action: none` on the canvas.

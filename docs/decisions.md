@@ -504,3 +504,12 @@ Product choice from Grace: furniture can't be moved through walls, and holding S
 - **The hint** ("Walls are solid: hold Shift while dragging…") appears in the panel when a move aims into another room without Shift, so the feature can be discovered. Pushing at an outside wall doesn't show it.
 - **Arrow keys and turning stay in the room**: a nudge that would stop part-way inside a wall doesn't happen, and a turn that wouldn't fit is refused with a note. Keyboard users (and phones, which have no Shift) can't change rooms yet. The "Move to room" button would cover that if needed.
 - **Never stuck**: items too big for their room, or outside every room in an old layout, aren't held in.
+
+## 2026-11-26 (The "Selected" panel section folded into the floating card)
+
+Grace asked whether the panel's "Selected" section was still useful now that Rotate and Delete float over the item. Its buttons were duplicates, but its name, size, issue and notes weren't shown anywhere else. So those moved onto the floating card, and the section was removed.
+
+- **One card over the item**: name, size ("3′ 6″ × 2′ 0″, 2′ 6″ tall"), Rotate and Delete, then the issue in orange and any note in red. Everything about an item is where you're looking. On phones the panel sits below the 3D view, so the old section was usually off screen.
+- **The card's text is filled on layout changes, not every frame**. Each frame only moves it, clamped so the whole card stays inside the 3D view near its edges.
+- **Screen readers**: a visually hidden `role="status"` line in the panel says "Desk selected. Blocks the door." and any note. It's only rewritten when the words change, so moving an item doesn't make it repeat itself.
+- **The shortcut help** (drag, Shift through walls, R, arrows, Delete, Esc) moved to the panel's "Moving around" section.

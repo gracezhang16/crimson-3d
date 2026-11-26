@@ -1,7 +1,8 @@
 /**
  * The planner's side panel (SPEC.md 8.6). Claire.
  *
- * Catalog "add" buttons (Harvard furniture, things to buy), the selection
+ * Catalog "add" buttons (Harvard furniture, things to buy), a screen-reader
+ * line about the selection (its details float over the item: itemTools.js), the
  * card (name, size, issue, Rotate, Delete), the list of items in the room
  * with their issues, and the status pill over the 3D view (P7). Layout
  * controls are in saving.js; the "Will it fit?" form arrives in P8.
@@ -10,7 +11,6 @@
  * can't inject HTML.
  */
 
-import { formatFeetInches } from "../shared/units.js";
 import { checkCustomItem, shoppingList } from "./rules.js";
 
 /**
@@ -72,7 +72,7 @@ function footprintText(item) {
  * @param {object[]} catalog - /api/furniture rows
  */
 export function createPanel(layout, catalog) {
-  const selection = document.querySelector("#selection");
+  const status = document.querySelector("#selection-status");
   const roomItems = document.querySelector("#room-items");
 
   // Catalog buttons, built once.
@@ -102,34 +102,18 @@ export function createPanel(layout, catalog) {
     }
   });
 
-  document.querySelector("#rotate-button").addEventListener("click", () => {
-    const entry = layout.selected();
-    if (entry) layout.rotate(entry);
-  });
-  document.querySelector("#delete-button").addEventListener("click", () => {
-    const entry = layout.selected();
-    if (entry) layout.remove(entry);
-  });
-
   /**
    * Redraw the parts that depend on the layout.
    * @param {{note?: string}} [change] - a note from the layout, e.g. why a turn was refused
    */
   function refresh(change = {}) {
     const selected = layout.selected();
-    selection.hidden = !selected;
-    const note = document.querySelector("#selection-note");
-    note.hidden = !change.note;
-    note.textContent = change.note ?? "";
-    if (selected) {
-      const { name, width, depth, height } = selected.item;
-      document.querySelector("#selection-name").textContent = name;
-      document.querySelector("#selection-size").textContent =
-        `${formatFeetInches(width)} wide × ${formatFeetInches(depth)} deep × ${formatFeetInches(height)} tall`;
-      const issue = document.querySelector("#selection-issue");
-      issue.hidden = !selected.issue;
-      issue.textContent = selected.issue ? `⚠ ${selected.issue}` : "";
-    }
+    // For screen readers: what's selected, what's wrong, and any note. Only
+    // set when it changes, so it isn't announced again on every move.
+    const spoken = selected
+      ? [`${selected.item.name} selected.`, selected.issue, change.note].filter(Boolean).join(" ")
+      : (change.note ?? "");
+    if (status.textContent !== spoken) status.textContent = spoken;
 
     const entries = layout.entries();
     document.querySelector("#room-item-count").textContent = `(${entries.length})`;
