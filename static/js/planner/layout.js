@@ -21,9 +21,13 @@ import * as THREE from "three";
 import { glide, popIn, shrinkAway } from "./animate.js";
 import { makeFurniture, setGhost, setIssueTint, setLabelVisible } from "./furniture.js";
 import {
-  blockMove, evaluate, findFreeSpot, firstCollision, footprint, footprintBox, itemDimensions, nearestFreeSpot,
-  snap, zones,
+  blockMove, evaluate, findFreeSpot, firstCollision, footprint, footprintBox, insideRoom, itemDimensions,
+  nearestFreeSpot, snap, zones,
 } from "./rules.js";
+import { confineMove, currentRoom, fitsRoom, placeInside } from "./walls.js";
+
+// Shown in the panel when a drag or nudge pushes an item at another room (walls.js).
+const THROUGH_WALL_HINT = "Walls are solid: hold Shift while dragging to take it through the wall into another room.";
 
 const SELECTION_COLOR = 0xa51c30;  // crimson (SPEC.md 8.4)
 const SELECTION_MARGIN = 1.5;      // inches between the item and its outline
@@ -54,8 +58,9 @@ export function createLayout(geometry, catalogById, scene, requestRender, animat
   /**
    * Tell the scene and every listener that something changed.
    * @param {boolean} content - true if the furniture changed, not just the selection
+   * @param {string | null} [note] - a short explanation for the panel, e.g. why an item stopped
    */
-  function changed(content) {
+  function changed(content, note = null) {
     // SPEC.md 8.5: after every change, re-run the rules and update the tints.
     // (A hundred items at most, so checking every pair each time is quick.)
     const issues = evaluate(geometry, entries);
@@ -68,7 +73,7 @@ export function createLayout(geometry, catalogById, scene, requestRender, animat
     });
     updateSelectionOutline(outlineMesh, selected);
     requestRender();
-    listeners.forEach((listener) => listener({ content }));
+    listeners.forEach((listener) => listener({ content, note }));
   }
 
   /**
@@ -99,6 +104,16 @@ export function createLayout(geometry, catalogById, scene, requestRender, animat
   // Door, closet and radiator zones: a new item shouldn't land in one. They
   // count as non-flat (height 2), so rugs, which never collide (rule 3), may.
   const zoneBlockers = zones(geometry).map((zone) => ({ box: zone.box, height: 2 }));
+
+  /**
+   * The room an entry is held in, or null if walls don't hold it (it's too
+   * big for its room, or outside every room).
+   * @returns {number | null}
+   */
+  function heldIn(entry) {
+    const room = currentRoom(entry.placement, entry.item, outlines);
+    return room !== null && fitsRoom(entry.item, entry.placement.rotation, outlines[room]) ? room : null;
+  }
 
   /**
    * Every item except `entry`, as {box, item}: what blockMove() and
@@ -179,27 +194,38 @@ export function createLayout(geometry, catalogById, scene, requestRender, animat
      * @param {object} entry
      * @param {number} x - plan inches
      * @param {number} y
-     * @param {{flush?: boolean, pass?: boolean}} [options] - flush: false for arrow
-     *   keys (see rules.snap); pass: true while dragging, to glide over other
-     *   furniture (settle() then finds it a free spot when it's let go)
+     * @param {{flush?: boolean, pass?: boolean, throughWalls?: boolean}} [options] -
+     *   flush: false for arrow keys (see rules.snap); pass: true while dragging,
+     *   to glide over other furniture (settle() then finds it a free spot when
+     *   it's let go); throughWalls: true while Shift is held during a drag
      */
     moveTo(entry, x, y, options = {}) {
       const wanted = snap({ x, y }, entry.item, entry.placement.rotation, outlines, options);
       const others = othersThan(entry);
+      // Walls are solid: keep it in its room, unless Shift is held while dragging.
+      const held = options.throughWalls
+        ? { ...wanted, pushedIntoRoom: false }
+        : confineMove(entry.placement, wanted, entry.item, outlines);
+      const note = held.pushedIntoRoom ? THROUGH_WALL_HINT : null;
       // Other furniture is solid: stop against it and slide along it. While
       // dragging, pass over it instead, see-through while on top of something.
-      const spot = options.pass ? wanted : blockMove(entry.placement, wanted, entry.item, entry.placement.rotation, others);
+      let spot = options.pass ? { x: held.x, y: held.y } : blockMove(entry.placement, held, entry.item, entry.placement.rotation, others);
+      const room = heldIn(entry);
+      if (!options.pass && room !== null && !insideRoom(footprintBox({ ...spot, rotation: entry.placement.rotation }, entry.item), outlines[room])) {
+        spot = { x: entry.placement.x, y: entry.placement.y }; // stopping part-way would leave it in a wall
+      }
       if (options.pass) {
         const box = footprintBox({ ...spot, rotation: entry.placement.rotation }, entry.item);
         setGhost(entry.group, firstCollision(box, entry.item, others) !== null);
       }
       if (spot.x === entry.placement.x && spot.y === entry.placement.y) {
+        if (note) listeners.forEach((listener) => listener({ content: false, note }));
         return; // nothing moved; skip the redraw
       }
       entry.placement.x = spot.x;
       entry.placement.y = spot.y;
       entry.group.position.set(spot.x, 0, spot.y);
-      changed(true);
+      changed(true, note);
     },
 
     /**
@@ -217,10 +243,16 @@ export function createLayout(geometry, catalogById, scene, requestRender, animat
       }
       const others = othersThan(entry);
       const { rotation } = entry.placement;
-      if (firstCollision(footprintBox(entry.placement, entry.item), entry.item, others) === null) {
+      // It must end up wholly inside one room (after a Shift-drag, the room
+      // it's mostly in), and clear of furniture.
+      const room = heldIn(entry);
+      const area = room === null ? outlines : [outlines[room]];
+      const box = footprintBox(entry.placement, entry.item);
+      const inRoom = room === null || insideRoom(box, outlines[room]);
+      if (inRoom && firstCollision(box, entry.item, others) === null) {
         return; // landed somewhere free: it stays exactly there
       }
-      const spot = nearestFreeSpot(entry.placement, entry.item, rotation, outlines, others) ?? start;
+      const spot = nearestFreeSpot(entry.placement, entry.item, rotation, area, others) ?? start;
       const from = { x: entry.group.position.x, z: entry.group.position.z };
       entry.placement.x = spot.x;
       entry.placement.y = spot.y;
@@ -240,7 +272,18 @@ export function createLayout(geometry, catalogById, scene, requestRender, animat
     rotate(entry) {
       const placement = entry.placement;
       const rotation = (placement.rotation + 90) % 360;
-      const spot = snap(placement, entry.item, rotation, outlines, { flush: false });
+      let spot = snap(placement, entry.item, rotation, outlines, { flush: false });
+      // Walls are solid: the turned item must still fit inside its room.
+      const room = heldIn(entry);
+      if (room !== null) {
+        const inside = placeInside(spot, entry.item, rotation, outlines[room]);
+        if (!inside) {
+          const note = "No room to turn it here: turned, it wouldn't fit inside the room.";
+          listeners.forEach((listener) => listener({ content: false, note }));
+          return false;
+        }
+        spot = inside;
+      }
       const others = othersThan(entry);
       const before = footprintBox(placement, entry.item);
       // Only count items it doesn't overlap already, as in blockMove().

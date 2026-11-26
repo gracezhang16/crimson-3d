@@ -101,7 +101,8 @@ export function attachInteraction({ canvas, camera, controls, layout }) {
     if (raycaster.ray.intersectPlane(dragPlane, hit)) {
       // Plan x = three.js x, plan y = three.js z (SPEC.md 4.1).
       // pass: glide over other furniture while dragging; endDrag settles it.
-      layout.moveTo(drag.entry, hit.x - drag.offsetX, hit.z - drag.offsetZ, { pass: true });
+      // Holding Shift carries it through walls into another room.
+      layout.moveTo(drag.entry, hit.x - drag.offsetX, hit.z - drag.offsetZ, { pass: true, throughWalls: event.shiftKey });
     }
   });
 

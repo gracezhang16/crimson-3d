@@ -492,3 +492,15 @@ Product choice: furniture is solid only where you let go (the usual planner-app 
 - **On letting go**, if it's on top of furniture, `rules.nearestFreeSpot` finds the closest spot that is inside a room and clear (square rings 1 in apart, nearest in a straight line within the first ring that has one, up to 20 ft). It glides there in 0.18 s. If nothing is free within 20 ft, it goes back to where the drag began. Rules 3 and 4 still apply: dropping a storage bin under a bed is fine.
 - **A click without moving never moves anything**, even an item that already overlaps something from an older layout.
 - **Unchanged**: arrow-key nudges still stop against furniture (`blockMove`), and a turn into furniture is still refused.
+
+## 2026-11-26 (Solid walls; Shift-drag to change rooms)
+
+Product choice from Grace: furniture can't be moved through walls, and holding Shift while dragging takes it into another room. Alternatives considered:
+- **Doorways only** (a piece changes rooms when its centre passes through a door opening). Dropped before it was finished.
+- **A "Move to room" button** on the item toolbar. Offered, not chosen.
+
+- **Held in its room** (`walls.confineMove`): each move is clamped to the room the item is in (its centre's room, or the room covering most of it if its centre is in a wall). Rectangular rooms just clamp to the room's box. L-shaped rooms search outwards for the nearest spot wholly inside, so an item can't cut across the missing corner.
+- **Shift while dragging** turns the walls off for that move. On letting go, `layout.settle` puts the item wholly inside the room it's mostly in, at the nearest free spot there (`nearestFreeSpot` searching that room only). The same check also stops a dropped item ending up straddling a wall.
+- **The hint** ("Walls are solid: hold Shift while dragging…") appears in the panel when a move aims into another room without Shift, so the feature can be discovered. Pushing at an outside wall doesn't show it.
+- **Arrow keys and turning stay in the room**: a nudge that would stop part-way inside a wall doesn't happen, and a turn that wouldn't fit is refused with a note. Keyboard users (and phones, which have no Shift) can't change rooms yet. The "Move to room" button would cover that if needed.
+- **Never stuck**: items too big for their room, or outside every room in an old layout, aren't held in.
