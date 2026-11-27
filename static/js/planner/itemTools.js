@@ -1,8 +1,7 @@
 /**
- * A small card floating just above the selected item in the 3D view: its
- * name and size, Rotate and Delete buttons, and why it doesn't fit or why the
- * last action didn't happen. It replaced the side panel's "Selected" section
- * (2026-11-26), so everything about an item is where you're looking (Claire).
+ * Rotate, Flip and Delete buttons floating just above the selected item in
+ * the 3D view (Claire). When an action doesn't happen ("No room to turn it
+ * here"), the reason shows underneath until the next change.
  *
  * Like the wall labels (labels.js), the toolbar is an ordinary HTML element
  * over the canvas. Each frame we "project" the point just above the item's
@@ -15,7 +14,6 @@
  */
 
 import * as THREE from "three";
-import { formatFeetInches } from "../shared/units.js";
 
 const LIFT = 4;    // inches above the item's top, so the card never covers it
 const MARGIN = 8;  // pixels the card keeps from the edges of the 3D view
@@ -29,30 +27,14 @@ const MARGIN = 8;  // pixels the card keeps from the edges of the 3D view
  */
 export function createItemTools(container, layout) {
   const toolbar = container.querySelector("#item-tools");
-  const nameText = toolbar.querySelector("#item-tools-name");
-  const sizeText = toolbar.querySelector("#item-tools-size");
-  const issueText = toolbar.querySelector("#item-tools-issue");
   const noteText = toolbar.querySelector("#item-tools-note");
   const point = new THREE.Vector3();
 
-  /**
-   * Fill in the card's words after every change. A note (e.g. "No room to
-   * turn it here") shows until the next change.
-   * @param {{note?: string | null}} [change]
-   */
-  function fill(change = {}) {
-    const entry = layout.selected();
-    if (!entry) return;
-    const { name, width, depth, height } = entry.item;
-    nameText.textContent = name;
-    sizeText.textContent = `${formatFeetInches(width)} × ${formatFeetInches(depth)}, ${formatFeetInches(height)} tall`;
-    sizeText.title = "width × depth, and height";
-    issueText.hidden = !entry.issue;
-    issueText.textContent = entry.issue ? `⚠ ${entry.issue}` : "";
+  // A note (e.g. "No room to turn it here") shows until the next change.
+  layout.onChange((change) => {
     noteText.hidden = !change.note;
     noteText.textContent = change.note ?? "";
-  }
-  layout.onChange(fill);
+  });
 
   toolbar.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-tool]");
@@ -62,6 +44,8 @@ export function createItemTools(container, layout) {
     }
     if (button.dataset.tool === "rotate") {
       layout.rotate(entry);
+    } else if (button.dataset.tool === "flip") {
+      layout.rotate(entry, 180);
     } else if (button.dataset.tool === "delete") {
       layout.remove(entry);
     }

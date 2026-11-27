@@ -262,16 +262,19 @@ export function createLayout(geometry, catalogById, scene, requestRender, animat
     },
 
     /**
-     * Turn an item 90° clockwise, then snap it back inside if it now sticks out.
+     * Turn an item 90° clockwise (or 180° to flip it round), then snap it
+     * back inside if it now sticks out. A flip keeps the same footprint, so
+     * it fits wherever the item already fits.
      * If the turned item would run into other furniture it stays as it was,
      * and listeners get a `note` saying why (the panel shows it).
      *
      * @param {object} entry
+     * @param {90 | 180} [turn] - degrees clockwise
      * @returns {boolean} true if it turned
      */
-    rotate(entry) {
+    rotate(entry, turn = 90) {
       const placement = entry.placement;
-      const rotation = (placement.rotation + 90) % 360;
+      const rotation = (placement.rotation + turn) % 360;
       let spot = snap(placement, entry.item, rotation, outlines, { flush: false });
       // Walls are solid: the turned item must still fit inside its room.
       const room = heldIn(entry);

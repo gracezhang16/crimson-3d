@@ -512,7 +512,7 @@ The builder form posts the geometry as a hidden JSON field built by `builder/mai
 
 ### 8.1a Suites *(added 2026-11-24)*
 
-A suite's rooms are drawn together in one plan. Every wall, between rooms or outside, follows the dollhouse rule (8.3), so turning the view opens up different rooms; doorways between rooms are openings with a lintel above and a threshold across the wall's gap. A **Rooms** picker (Whole suite, then each room) points the camera at one room and lowers the other rooms' walls. Room names lie on each floor. Items may be placed in any room; an item straddling a wall between rooms gets the issue "Crosses a wall" (4.5 rule 8).
+A suite's rooms are drawn together in one plan. Every wall, between rooms or outside, follows the dollhouse rule (8.3), so turning the view opens up different rooms; doorways between rooms are openings with a lintel above and a threshold across the wall's gap. A **Rooms** picker (Whole suite, then each room) points the camera at one room and lowers the other rooms' walls. Room names are shown in the Rooms picker, not in the 3D view *(floor labels removed 2026-11-27 as clutter)*. Items may be placed in any room; an item straddling a wall between rooms gets the issue "Crosses a wall" (4.5 rule 8).
 
 ### 8.2 Scene
 
@@ -546,9 +546,9 @@ A suite's rooms are drawn together in one plan. Every wall, between rooms or out
   - Rules 3 and 4 still hold: rugs never block, and anything low enough fits under a bed.
   - Anything the item already overlaps (an old layout, or no free spot when it was added) doesn't block, so it can be dragged free.
   - Overlaps are still flagged by `rules.evaluate`, for those cases.
-- **Rotate:** button and the R key, 90° clockwise. If the turned item would hit other furniture, it doesn't turn, and the panel says what it would hit.
+- **Rotate:** button and the R key, 90° clockwise. *(Added 2026-11-27.)* **Flip:** button and the F key, 180°. It keeps the same footprint, so it works where a 90° turn wouldn't fit. If the turned item would hit other furniture, it doesn't turn, and the panel says what it would hit.
 - **Delete:** button and Delete/Backspace.
-- *(Added 2026-11-26.)* **Item card:** a small card floats just above the selected item in the 3D view (`planner/itemTools.js`), following it as it moves and as the view turns, and kept inside the view near the edges. It shows the item's name and size, Rotate and Delete buttons, its issue ("⚠ Blocks the door"), and any note ("No room to turn it here…"). It replaced the side panel's "Selected" section. A visually hidden status line in the panel repeats it for screen readers. Not shown on share pages.
+- *(Added 2026-11-26, simplified 2026-11-27.)* **Item toolbar:** Rotate, Flip (180°) and Delete icons float just above the selected item in the 3D view (`planner/itemTools.js`), following it as it moves and as the view turns, and kept inside the view near the edges. When an action doesn't happen ("No room to turn it here…", the Shift hint for walls), the reason shows underneath until the next change. Issues show as the orange tint and in the panel's item list. A visually hidden status line in the panel says what's selected, its issue and any note, for screen readers. Not shown on share pages.
 - **Keyboard move:** arrow keys move the selected item 1 in, Shift + arrow 6 in.
 - **Escape** clears the selection. Clicking empty floor without dragging clears it too.
 - Touch works through pointer events; set `touch-action: none` on the canvas.

@@ -131,7 +131,7 @@ export function attachInteraction({ canvas, camera, controls, layout }) {
 }
 
 /**
- * Keyboard shortcuts: R turns, Delete/Backspace removes, arrows move (Shift
+ * Keyboard shortcuts: R turns, F flips (turns 180°), Delete/Backspace removes, arrows move (Shift
  * for bigger steps), Escape clears the selection.
  *
  * @param {KeyboardEvent} event
@@ -151,6 +151,8 @@ function onKey(event, camera, controls, layout) {
   }
   if (event.key === "r" || event.key === "R") {
     layout.rotate(entry);
+  } else if (event.key === "f" || event.key === "F") {
+    layout.rotate(entry, 180); // flip it round
   } else if (event.key === "Delete" || event.key === "Backspace") {
     layout.remove(entry);
   } else if (event.key.startsWith("Arrow")) {

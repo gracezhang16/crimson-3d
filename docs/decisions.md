@@ -513,3 +513,11 @@ Grace asked whether the panel's "Selected" section was still useful now that Rot
 - **The card's text is filled on layout changes, not every frame**. Each frame only moves it, clamped so the whole card stays inside the 3D view near its edges.
 - **Screen readers**: a visually hidden `role="status"` line in the panel says "Desk selected. Blocks the door." and any note. It's only rewritten when the words change, so moving an item doesn't make it repeat itself.
 - **The shortcut help** (drag, Shift through walls, R, arrows, Delete, Esc) moved to the panel's "Moving around" section.
+
+## 2026-11-27 (Less clutter in the 3D view; Flip)
+
+Grace's call: the room names on the floor and the name and size on the item card complicated the view.
+
+- **Room-name labels removed from the 3D view.** The Rooms picker in the panel still names every room.
+- **The item card is back to icons**: Rotate, Flip and Delete. One thing stays: when an action doesn't happen, the reason ("No room to turn it here…", the Shift hint for walls) shows under the icons until the next change. Otherwise a click on Rotate would appear to do nothing. Issues ("Blocks the door") still show as the orange tint, in the panel's item list, and through the screen-reader status line.
+- **Flip (180°) as its own button, and the F key**: turning by 90° changes the footprint, so it can be refused in a tight spot. A half turn keeps the same footprint, so it always fits where the item already is. It goes through `layout.rotate(entry, 180)`, so the same checks apply.

@@ -207,22 +207,6 @@
     color: #8a4207;
 }
 
-/* Room names on the floor of a suite (labels.js). */
-.room-label {
-    position: absolute;
-    transform: translate(-50%, -50%);
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 80%);
-    color: var(--crimson);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    pointer-events: none;
-}
-
 /* --- P8: view tools and "Will it fit?" ------------------------------------- */
 
 /* 3D / Floor plan and zoom buttons, over the top-right of the 3D view. */
@@ -258,59 +242,32 @@
     grid-column: 1 / -1;
 }
 
-/* The card over the selected item (itemTools.js places it each frame): name
-   and size, Rotate and Delete, then any issue or note. The transform puts
-   it centred just above its point. */
+/* Rotate, Flip and Delete over the selected item (itemTools.js places it
+   each frame), with a note underneath only when an action didn't happen.
+   The transform puts it centred just above its point. */
 .item-tools {
     position: absolute;
-    max-width: 280px;
-    padding: 4px 4px 4px 12px;
+    max-width: 240px;
+    padding: 3px;
     border: 1px solid var(--c3-line);
-    border-radius: 14px;
+    border-radius: 18px;
     background: rgb(255 255 255 / 97%);
     box-shadow: 0 4px 14px rgb(15 13 16 / 16%);
     transform: translate(-50%, calc(-100% - 6px));
-    z-index: 2; /* above the wall and room labels, which are added later */
+    z-index: 2; /* above the wall labels, which are added later */
 }
 
 .item-tools-row {
     display: flex;
-    align-items: center;
+    justify-content: center;
     gap: 2px;
 }
 
-.item-tools-text {
-    display: flex;
-    flex-direction: column;
-    margin-right: 6px;
-    line-height: 1.2;
-    white-space: nowrap;
-}
-
-.item-tools-name {
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-
-.item-tools-size {
-    color: var(--c3-blue);
-    font: 11px/1.3 var(--font-mono);
-}
-
-.item-tools-issue,
 .item-tools-note {
-    margin: 2px 8px 4px 0;
+    margin: 2px 8px 4px;
+    color: #b02a37;
     font-size: 0.78rem;
     line-height: 1.3;
-}
-
-.item-tools-issue {
-    color: #a3480c;
-    font-weight: 600;
-}
-
-.item-tools-note {
-    color: #b02a37;
 }
 
 .item-tools .btn {

@@ -10,7 +10,7 @@
 
 import { apiFetch } from "../shared/api.js";
 import { attachInteraction } from "./interaction.js";
-import { createRoomLabels, createWallLabels } from "./labels.js";
+import { createWallLabels } from "./labels.js";
 import { createAnimator, playIntro } from "./animate.js";
 import { furnish } from "./furnish.js";
 import { createItemTools } from "./itemTools.js";
@@ -138,7 +138,6 @@ async function start(canvas, config) {
   }
 
   const labels = createWallLabels(container, room.walls);
-  const roomLabels = createRoomLabels(container, geometry.rooms);
   const focus = createRoomFocus(geometry.rooms, room, view);
   // Order matters: the room decides which walls are stubs, then the labels
   // pick from the walls still standing.
@@ -146,7 +145,6 @@ async function start(canvas, config) {
   view.addFrameCallback((camera) => {
     room.update(camera, focus.current(), view.view() === "plan");
     labels.update(camera);
-    roomLabels.update(camera);
     tools?.update(camera);
   });
   view.fitCamera(room.bounds);
