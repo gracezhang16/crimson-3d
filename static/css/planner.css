@@ -1,0 +1,303 @@
+/* Planner page styles (Claire). Site-wide styles live in style.css.
+   Layout follows docs/demo-reference.html: a tool panel on the left and the
+   3D room filling the rest. On narrow screens the room goes on top. */
+
+.planner {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 318px 1fr;
+    /* A fixed height (the window minus the navbar, style.css), so a long
+       side panel scrolls inside itself instead of stretching the 3D view.
+       Without it, showing or hiding the selection card resized the canvas
+       and made the view jump. dvh follows phone browsers' toolbars. */
+    height: calc(100vh - var(--c3-nav-height));
+    height: calc(100dvh - var(--c3-nav-height));
+    min-height: 480px;
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.planner-panel {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 0 16px 20px;
+    border-right: 1px solid var(--bs-border-color);
+    background: #fbf9f8;
+}
+
+.planner-panel h1 {
+    font-size: 1.4rem;
+}
+
+.planner-panel section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.planner-panel section:last-child {
+    border-bottom: 0;
+}
+
+/* Small uppercase section titles, like the reference design. */
+.planner-heading {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--crimson-bright);
+}
+
+/* The canvas is positioned over its container so the container decides the
+   size; scene.js watches the container with a ResizeObserver and resizes
+   the renderer to match. */
+.planner-scene {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;        /* wall labels near the edge are clipped, not drawn over the page */
+    background: #e9e5e2;     /* same as the 3D background (scene.js), shown while loading */
+    /* Nothing in the 3D view can be selected or dragged by the browser itself.
+       Otherwise a press-and-hold then drag makes the browser start its own
+       drag-and-drop: it drags a snapshot of the view (or of selected label
+       text) over the live view, which looks like a second, layered image.
+       main.js also cancels any "dragstart" here, for browsers that ignore these. */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none; /* no long-press menu on iPhones and iPads */
+}
+
+.planner-scene canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    /* Let pointer events reach our code instead of scrolling or zooming the
+       page, so touch dragging works (SPEC.md 8.5). */
+    touch-action: none;
+    -webkit-user-drag: none; /* Safari would otherwise drag the canvas as an image */
+}
+
+.planner-scene canvas:focus-visible {
+    outline: 3px solid var(--crimson-bright);
+    outline-offset: -3px;
+}
+
+/* Shown instead of the canvas when WebGL is unavailable (SPEC.md 8.8). */
+.planner-message {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+}
+
+@media (max-width: 767.98px) {
+    .planner {
+        grid-template-columns: 1fr;
+        grid-template-rows: 60vh auto;   /* the room keeps its height; the panel grows below */
+        height: auto;
+        min-height: 0;
+    }
+
+    .planner-scene {
+        order: -1;           /* room first, panel underneath */
+    }
+
+    .planner-panel {
+        border-right: 0;
+        overflow-y: visible;
+    }
+}
+
+/* Wall-length labels, positioned each frame by labels.js. The transform
+   centres each label above its point; pointer-events: none lets drags pass
+   through to the canvas. */
+.wall-label {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    padding: 2px 8px;
+    border: 1px solid var(--c3-line);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 90%);
+    color: var(--c3-blue);
+    font: 12px/1.4 var(--font-mono);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* Catalog "add" buttons: two per row, like the reference design. */
+.catalog-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.catalog-grid button,
+.room-items button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--c3-line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--c3-text);
+    font-size: 0.8125rem;
+    text-align: left;
+    transition: border-color 0.12s, background 0.12s;
+}
+
+.catalog-grid button:hover,
+.room-items button:hover {
+    border-color: var(--crimson-bright);
+    background: var(--crimson-soft);
+}
+
+/* Sizes in mono, like dimension text on a drawing. */
+.catalog-size {
+    font: 11px/1.3 var(--font-mono);
+    color: var(--c3-blue);
+}
+
+.room-items li + li {
+    margin-top: 4px;
+}
+
+/* The selected item in the list: crimson edge, and bold, so it isn't shown by colour alone. */
+.room-items button[aria-pressed="true"] {
+    border-color: var(--crimson-bright);
+    box-shadow: inset 3px 0 0 var(--crimson-bright);
+    font-weight: 600;
+}
+
+/* --- P7: issues ---------------------------------------------------------- */
+
+/* Issue text, always shown with the orange tint so colour isn't the only signal. */
+.issue-text {
+    color: #a3530c;   /* dark orange, readable on white (about 5:1) */
+    font-weight: 600;
+}
+
+.room-items button.has-issue {
+    border-color: #f08c2e;
+}
+
+/* The status pill, floating over the top-left of the 3D view. */
+.fit-pill {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    pointer-events: none; /* drags pass through to the canvas */
+    backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgb(15 13 16 / 12%);
+}
+
+.fit-pill-ok {
+    background: rgb(227 244 234 / 95%);
+    border: 1px solid #b7e0c8;
+    color: #1f6b45;
+}
+
+.fit-pill-issues {
+    background: rgb(253 232 212 / 95%);
+    border: 1px solid #f5c89c;
+    color: #8a4207;
+}
+
+/* --- P8: view tools and "Will it fit?" ------------------------------------- */
+
+/* 3D / Floor plan and zoom buttons, over the top-right of the 3D view. */
+.scene-tools {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 8px;
+}
+
+.scene-tools .btn {
+    background: rgb(255 255 255 / 92%);
+    border-color: var(--c3-line);
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgb(15 13 16 / 10%);
+}
+
+.scene-tools .btn[aria-pressed="true"] {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: #fff;
+}
+
+/* The "Will it fit?" form: name across the top, three sizes in a row. */
+.custom-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.custom-grid .custom-wide {
+    grid-column: 1 / -1;
+}
+
+/* Rotate, Flip and Delete over the selected item (itemTools.js places it
+   each frame), with a note underneath only when an action didn't happen.
+   The transform puts it centred just above its point. */
+.item-tools {
+    position: absolute;
+    max-width: 240px;
+    padding: 3px;
+    border: 1px solid var(--c3-line);
+    border-radius: 18px;
+    background: rgb(255 255 255 / 97%);
+    box-shadow: 0 4px 14px rgb(15 13 16 / 16%);
+    transform: translate(-50%, calc(-100% - 6px));
+    z-index: 2; /* above the wall labels, which are added later */
+}
+
+.item-tools-row {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+}
+
+.item-tools-note {
+    margin: 2px 8px 4px;
+    color: #b02a37;
+    font-size: 0.78rem;
+    line-height: 1.3;
+}
+
+.item-tools .btn {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--c3-ink);
+}
+
+.item-tools .btn:hover,
+.item-tools .btn:focus-visible {
+    background: rgb(165 28 48 / 10%);
+    color: var(--crimson);
+}
+
+.item-tools .item-tools-delete:hover,
+.item-tools .item-tools-delete:focus-visible {
+    background: rgb(220 53 69 / 12%);
+    color: #b02a37;
+}

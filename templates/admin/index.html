@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+
+{% block title %}Admin{% endblock %}
+
+{% block main %}
+    <h1 class="h3 mb-4">Admin</h1>
+
+    {# One small card per number. row-cols-* sets how many fit per row at
+       each screen width (2 on phones, 4 on wide screens). #}
+    <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+        {% for label, value in [
+            ("Published suite types", counts.published),
+            ("Draft suite types", counts.drafts),
+            ("Dorms", counts.dorms),
+            ("Suites", counts.suites),
+            ("Students", counts.students),
+            ("Students with a suite", counts.assigned),
+            ("Furniture items", counts.furniture),
+        ] %}
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="fs-3 fw-semibold">{{ value }}</div>
+                        <div class="small text-body-secondary">{{ label }}</div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <h2 class="h5">Manage</h2>
+    <div class="list-group narrow-card">
+        <a class="list-group-item list-group-item-action" href="{{ url_for('admin.suite_types') }}">
+            Suite types <span class="text-body-secondary small">· build, edit and publish suites</span>
+        </a>
+        <a class="list-group-item list-group-item-action" href="{{ url_for('admin.new_suite_type') }}">
+            New suite type <span class="text-body-secondary small">· draw a suite from its measurements</span>
+        </a>
+        <a class="list-group-item list-group-item-action" href="{{ url_for('admin.suites') }}">
+            Suites and student assignments <span class="text-body-secondary small">· link students to their suites</span>
+        </a>
+        <a class="list-group-item list-group-item-action" href="{{ url_for('admin.dorms') }}">
+            Dorms <span class="text-body-secondary small">· add the dorms suites belong to</span>
+        </a>
+        <a class="list-group-item list-group-item-action" href="{{ url_for('admin.furniture') }}">
+            Furniture catalog <span class="text-body-secondary small">· sizes, names and colours used in every planner</span>
+        </a>
+        <a class="list-group-item list-group-item-action" href="{{ url_for('admin.export') }}">
+            Export to seed files <span class="text-body-secondary small">· save published suites into seed/ to commit</span>
+        </a>
+    </div>
+{% endblock %}

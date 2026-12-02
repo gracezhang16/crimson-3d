@@ -1,0 +1,379 @@
+{% extends "layout.html" %}
+
+{# The room builder (Hannah), SPEC.md 9.1. builder/main.js turns the form into
+   the room format, draws the live preview and fills the hidden "geometry"
+   field. A2: shape and details. A3: features table. A4: save, edit, publish.
+   `suite_type` is None for a new suite type, or the saved row when editing. #}
+
+{% block title %}{{ suite_type.name if suite_type else "New suite type" }} · Admin{% endblock %}
+
+{% block main %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.index') }}">Admin</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.suite_types') }}">Suite types</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ suite_type.name if suite_type else "New" }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0 me-2">{{ suite_type.name if suite_type else "New suite type" }}</h1>
+        {% if suite_type %}
+            {% if suite_type.status == "published" %}
+                <span class="badge text-bg-success">Published</span>
+            {% else %}
+                <span class="badge text-bg-warning">Draft</span>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    {% if suite_type and suite_type.status == "published" %}
+        <div class="alert alert-warning" role="alert">
+            This suite type is published. Saving changes what students see straight away.
+        </div>
+    {% endif %}
+
+    {% if errors %}
+        <div class="alert alert-danger" role="alert">
+            <p class="mb-1">Not saved yet. Please fix:</p>
+            <ul class="mb-0">
+                {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {# data-geometry carries a saved (or just-submitted) room to main.js, which
+       fills the shape and features from it; empty for a new suite type. #}
+    <form id="room-type-form" method="post" novalidate
+          action="{{ url_for('admin.edit_suite_type', type_id=suite_type.id) if suite_type else url_for('admin.new_suite_type') }}"
+          data-geometry="{{ geometry_text }}">
+        <input type="hidden" name="geometry" value="">
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <h2 class="h5">Suite</h2>
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <label for="dorm_id" class="form-label">Dorm</label>
+                        <select id="dorm_id" name="dorm_id" class="form-select" required>
+                            {% for dorm in dorms %}
+                                <option value="{{ dorm.id }}" {% if values.dorm_id == dorm.id | string %}selected{% endif %}>{{ dorm.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text"><a href="{{ url_for('admin.dorms') }}">Add a dorm</a></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="name" class="form-label">Name</label>
+                        <input id="name" name="name" class="form-control" maxlength="60" required
+                               placeholder="e.g. Two-bedroom suite" value="{{ values.name }}">
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="capacity" class="form-label">Capacity (students)</label>
+                        <input id="capacity" name="capacity" type="number" class="form-control" min="1" max="6" value="{{ values.capacity }}" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="bathroom" class="form-label">Bathroom</label>
+                        <select id="bathroom" name="bathroom" class="form-select">
+                            {% for value, label in [("", "Not recorded"), ("en-suite", "En-suite (in the room)"),
+                                                     ("hallway", "Shared hallway bathroom"), ("shared-suite", "Shared with the suite")] %}
+                                <option value="{{ value }}" {% if values.bathroom == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="ceiling" class="form-label">Ceiling height, whole suite (in)</label>
+                        <input id="ceiling" name="ceiling" type="number" class="form-control" min="72" max="240" step="1"
+                               inputmode="numeric" value="102">
+                    </div>
+                </div>
+
+                {# Rooms (U3): main.js keeps every room's values and shows the selected
+                   room's in the editor below. The room fields have no meaning to the
+                   server; it reads the whole suite from the hidden "geometry" field. #}
+                <h2 class="h5">Rooms</h2>
+                <p class="small text-body-secondary mb-2">
+                    A suite is one or more rooms: bedrooms and, often, a common room. Pick a room to edit it,
+                    or click it in the preview.
+                </p>
+                <div class="d-flex flex-wrap gap-2 mb-3" id="room-tabs" role="group" aria-label="Rooms in this suite"></div>
+
+                <div class="room-editor mb-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label for="room-name" class="form-label">Room name</label>
+                        <input id="room-name" name="room_name" class="form-control" maxlength="40" placeholder="e.g. Bedroom A">
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="room-kind" class="form-label">Kind</label>
+                        <select id="room-kind" name="room_kind" class="form-select">
+                            <option value="bedroom">Bedroom</option>
+                            <option value="common">Common room</option>
+                            <option value="hallway">Hallway</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h3 class="h6">Shape</h3>
+                <div class="mb-3" role="radiogroup" aria-label="Shape">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="shape" id="shape-rectangle" value="rectangle" checked>
+                        <label class="form-check-label" for="shape-rectangle">Rectangle</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="shape" id="shape-walls" value="walls">
+                        <label class="form-check-label" for="shape-walls">Custom shape</label>
+                    </div>
+                    {# A8: draw the outline with the mouse instead (builder/draw.js). #}
+                    <button type="button" id="draw-button" class="btn btn-sm btn-outline-secondary ms-sm-2 mt-2 mt-sm-0"
+                            data-action="draw-room" aria-describedby="draw-help">Draw it on the preview</button>
+                    <div id="draw-help" class="form-text">
+                        Click corners on the preview to sketch an odd-shaped room, then type the measured lengths.
+                    </div>
+                </div>
+
+                {# Only one of these two fieldsets is active. main.js disables the
+                   other, so its fields are neither checked nor submitted. #}
+                <fieldset id="rectangle-fields" class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label for="width" class="form-label">Width, east to west (in)</label>
+                        <input id="width" name="width" type="number" class="form-control" min="1" max="1200" step="1"
+                               inputmode="numeric" value="114">
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="length" class="form-label">Length, north to south (in)</label>
+                        <input id="length" name="length" type="number" class="form-control" min="1" max="1200" step="1"
+                               inputmode="numeric" value="150">
+                    </div>
+                </fieldset>
+
+                <fieldset id="wall-fields" class="mb-3" hidden disabled>
+                    <p class="small text-body-secondary mb-2">
+                        Start at any corner and walk round the room <strong>clockwise</strong>,
+                        keeping the room on your right. For each wall, give its direction and
+                        tape-measured length. Wall A is the first wall you walk along.
+                        Lengths marked <span class="badge text-bg-light border">drawn</span> come from a
+                        drawing: as you type measured lengths, they change to keep the room closed.
+                    </p>
+                    <table class="table table-sm align-middle mb-2">
+                        <thead>
+                            <tr>
+                                <th scope="col">Wall</th>
+                                <th scope="col">Direction</th>
+                                <th scope="col">Length</th>
+                                <th scope="col"><span class="visually-hidden">Remove</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="wall-rows"></tbody>
+                    </table>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="add-wall">Add wall</button>
+                </fieldset>
+
+                <h3 class="h6">Where this room is in the suite</h3>
+                <p class="small text-body-secondary mb-2">
+                    The room's north-west corner, measured from the suite's west and north sides.
+                    Leave a gap the thickness of the wall between rooms (about 5 in).
+                </p>
+                <div class="row g-3 mb-2">
+                    <div class="col-sm-6">
+                        <label for="room-x" class="form-label">From the west side (in)</label>
+                        <input id="room-x" name="room_x" type="number" class="form-control" min="0" max="1200" step="1" inputmode="numeric">
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="room-y" class="form-label">From the north side (in)</label>
+                        <input id="room-y" name="room_y" type="number" class="form-control" min="0" max="1200" step="1" inputmode="numeric">
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-end gap-2 mb-3" id="place-next-to">
+                    <div>
+                        <label for="place-side" class="form-label small mb-0">Place this room</label>
+                        <select id="place-side" class="form-select form-select-sm">
+                            <option value="east">east of</option>
+                            <option value="south">south of</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="place-room" class="form-label small mb-0">room</label>
+                        <select id="place-room" class="form-select form-select-sm"></select>
+                    </div>
+                    <div>
+                        <label for="place-gap" class="form-label small mb-0">wall between (in)</label>
+                        <input id="place-gap" type="number" class="form-control form-control-sm place-gap" min="0" max="24" value="5">
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="place-room">Place</button>
+                </div>
+
+                <h3 class="h6">Doors, windows and more in this room</h3>
+                <p class="small text-body-secondary mb-2">
+                    Measure each distance along the wall from its <strong>left corner</strong> as you
+                    stand inside the room facing that wall (the red arrows in the preview) to the
+                    nearer edge of the door or window. All sizes in inches.
+                </p>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-2 features-table" id="features-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Kind</th>
+                                <th scope="col">Wall</th>
+                                <th scope="col">From left corner</th>
+                                <th scope="col">Width</th>
+                                <th scope="col">Height</th>
+                                <th scope="col">Sill</th>
+                                <th scope="col">Depth</th>
+                                <th scope="col"><span class="visually-hidden">Remove</span></th>
+                            </tr>
+                        </thead>
+                        {# main.js appends one <tbody> per feature, from #feature-template. #}
+                    </table>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="add-feature">Add feature</button>
+                <div class="border-top mt-3 pt-3">
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-action="remove-room">Remove this room</button>
+                </div>
+                </div>{# .room-editor #}
+
+                <h2 class="h5">Measurement</h2>
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label for="measured_by" class="form-label">Measured by</label>
+                        <input id="measured_by" name="measured_by" class="form-control" maxlength="60" value="{{ values.measured_by }}">
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="measured_on" class="form-label">Measured on</label>
+                        <input id="measured_on" name="measured_on" type="date" class="form-control" value="{{ values.measured_on }}">
+                    </div>
+                    <div class="col-12">
+                        <label for="notes" class="form-label">Notes</label>
+                        <textarea id="notes" name="notes" class="form-control" rows="2" maxlength="500">{{ values.notes }}</textarea>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <button type="submit" class="btn btn-crimson">{{ "Save changes" if suite_type else "Save draft" }}</button>
+                    {% if suite_type %}
+                        {# Admins can open drafts in the planner (SPEC.md 9.1). #}
+                        <a class="btn btn-outline-secondary" href="{{ url_for('pages.plan', type_id=suite_type.id) }}"
+                           target="_blank" rel="noopener">Preview in 3D</a>
+                        <a class="btn btn-outline-secondary" href="{{ url_for('admin.default_layout', type_id=suite_type.id) }}">Default layout</a>
+                    {% endif %}
+                </div>
+                {# Shown by main.js if Save is pressed while the preview lists problems. #}
+                <p id="save-blocked" class="text-danger small mt-2" role="alert" hidden>
+                    Fix the problems listed under the preview before saving.
+                </p>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="builder-preview sticky-lg-top">
+                    <h2 class="h5">Preview</h2>
+                    <svg id="preview" class="border rounded w-100" role="img"
+                         aria-label="Floor plan of the room, drawn to scale"></svg>
+                    {# Shown while drawing (A8). Backspace and Escape do the same. #}
+                    {# The flex layout is on an inner div: Bootstrap's d-flex would override `hidden`. #}
+                    <div id="draw-tools" hidden>
+                        <div class="d-flex gap-2 mt-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="undo-corner">
+                                Undo corner <kbd>⌫</kbd>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="cancel-drawing">
+                                Cancel drawing <kbd>Esc</kbd>
+                            </button>
+                        </div>
+                    </div>
+                    <p id="draw-hint" class="small mt-2 mb-0" aria-live="polite" hidden></p>
+                    {# Live summary or problems, announced to screen readers as they change. #}
+                    <div id="preview-status" class="mt-2 small" aria-live="polite"></div>
+                    <p class="small text-body-secondary mt-2 mb-0">
+                        Red arrows mark each wall's left corner, where its distances are measured from.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    {% if suite_type %}
+        {# Separate small forms, because forms can't be nested inside the builder form. #}
+        <div class="card narrow-card mt-4">
+            <div class="card-body">
+                {% if suite_type.status == "published" %}
+                    <p class="mb-2">Students can find and open this suite type.</p>
+                    <form action="{{ url_for('admin.unpublish_suite_type', type_id=suite_type.id) }}" method="post">
+                        <button type="submit" class="btn btn-outline-secondary">Unpublish (back to draft)</button>
+                    </form>
+                {% else %}
+                    <p class="mb-2">Only admins can see this draft. Publishing uses the last <em>saved</em> version.</p>
+                    <form action="{{ url_for('admin.publish_suite_type', type_id=suite_type.id) }}" method="post">
+                        <button type="submit" class="btn btn-success">Publish</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    {# A <template> is HTML the browser keeps but doesn't show. main.js clones
+       it for each wall row, so the row's markup lives here, not in JavaScript. #}
+    <template id="wall-row-template">
+        <tr class="wall-row">
+            <th scope="row" class="wall-letter">A</th>
+            <td>
+                <select class="form-select form-select-sm wall-direction" aria-label="Direction">
+                    <option value="east">East ▸</option>
+                    <option value="south">South ▾</option>
+                    <option value="west">West ◂</option>
+                    <option value="north">North ▴</option>
+                </select>
+            </td>
+            <td>
+                <div class="input-group input-group-sm has-validation">
+                    <input type="number" class="form-control wall-length" min="1" max="600" step="1"
+                           inputmode="numeric" aria-label="Length in inches">
+                    <span class="input-group-text">in</span>
+                    <span class="input-group-text wall-drawn" title="From the drawing: type the measured length" hidden>drawn</span>
+                    <div class="invalid-feedback"></div>
+                </div>
+            </td>
+            <td class="text-end">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="remove-wall"
+                        aria-label="Remove wall">×</button>
+            </td>
+        </tr>
+    </template>
+    {# One feature: its inputs, plus a second row for its problems (hidden when
+       there are none). Each feature is its own <tbody> so the two rows stay
+       together; a table may have several. #}
+    <template id="feature-template">
+        <tbody class="feature">
+            <tr class="feature-inputs">
+                <td>
+                    <select class="form-select form-select-sm feature-kind" aria-label="Kind">
+                        <option value="door">Door</option>
+                        <option value="window">Window</option>
+                        <option value="closet">Closet</option>
+                        <option value="radiator">Radiator</option>
+                        <option value="outlet">Outlet</option>
+                    </select>
+                </td>
+                <td><select class="form-select form-select-sm feature-wall" aria-label="Wall"></select></td>
+                <td><input class="form-control form-control-sm feature-number" data-field="offset" type="number"
+                           min="0" step="1" inputmode="numeric" aria-label="Distance from the wall's left corner, inches"></td>
+                <td><input class="form-control form-control-sm feature-number" data-field="width" type="number"
+                           min="1" step="1" inputmode="numeric" aria-label="Width, inches" placeholder="34"></td>
+                <td><input class="form-control form-control-sm feature-number" data-field="height" type="number"
+                           min="1" step="1" inputmode="numeric" aria-label="Height, inches" placeholder="80"></td>
+                <td><input class="form-control form-control-sm feature-number" data-field="sill" type="number"
+                           min="0" step="1" inputmode="numeric" aria-label="Sill height above the floor, inches (windows)"></td>
+                <td><input class="form-control form-control-sm feature-number" data-field="depth" type="number"
+                           min="1" step="1" inputmode="numeric" aria-label="Depth from the wall, inches (radiators)" placeholder="6"></td>
+                <td class="text-end">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="remove-feature"
+                            aria-label="Remove feature">×</button>
+                </td>
+            </tr>
+            <tr class="feature-error-row table-danger" hidden>
+                <td colspan="8" class="small feature-error"></td>
+            </tr>
+        </tbody>
+    </template>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/builder/main.js') }}"></script>
+{% endblock %}

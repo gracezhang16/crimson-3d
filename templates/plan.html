@@ -1,0 +1,218 @@
+{% extends "layout.html" %}
+
+{# The 3D planner page (Claire). SPEC.md 8.1: data reaches the JavaScript only
+   through the data-* attributes on #planner, never as inline <script> data.
+   main.js reads them with element.dataset (data-type-id -> dataset.typeId). #}
+
+{% block title %}{{ suite_type.name }} · Planner{% endblock %}
+
+{% block head %}
+    <link href="{{ url_for('static', filename='css/planner.css') }}" rel="stylesheet">
+{% endblock %}
+
+{# Full width, no padding: the planner fills the space between navbar and footer. #}
+{% block main_class %}d-flex{% endblock %}
+
+{% block main %}
+    <div id="planner" class="planner"
+         data-type-id="{{ suite_type.id }}"
+         data-layout-id="{{ layout_id }}"
+         data-mode="{{ mode }}"
+         data-share-token="{{ share_token or '' }}"
+         data-logged-in="{{ 'true' if user else 'false' }}">
+
+        <aside class="planner-panel">
+            <section>
+                <h1 class="h5 mb-0">{{ suite_type.name }}</h1>
+                <a class="small" href="{{ url_for('pages.suite_type', type_id=suite_type.id) }}">{{ suite_type.dorm_name }} · suite facts</a>
+                {% if suite_type.status == "draft" %}
+                    <span class="badge text-bg-warning align-self-start">Draft</span>
+                {% endif %}
+            </section>
+            {# Layout controls (SPEC.md 8.6), placed near the top so Save is in view
+               without scrolling the panel. saving.js wires them up. #}
+            <section id="layout-controls">
+                {% if mode == "view" %}
+                    {# Share page: read-only (SPEC.md 8.1). #}
+                    <h2 class="planner-heading">Shared layout</h2>
+                    <p class="mb-0 fw-semibold">{{ layout_name }}</p>
+                    <p class="small text-body-secondary mb-0">
+                        Read-only: turn and zoom to look around.
+                        <a href="{{ url_for('pages.plan', type_id=suite_type.id) }}">Plan this suite yourself</a>.
+                    </p>
+                {% elif mode == "admin-default" %}
+                    <h2 class="planner-heading">Default layout</h2>
+                    <p class="small text-body-secondary mb-1">Visitors see this arrangement first when they open the room.</p>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn btn-sm btn-crimson" id="save-default-button">Save default layout</button>
+                        <span id="save-status" class="small" aria-live="polite"></span>
+                    </div>
+                    <p id="save-error" class="small text-danger mb-0" role="alert" hidden></p>
+                {% elif user %}
+                    <h2 class="planner-heading">Your layout</h2>
+                    <label for="layout-name" class="form-label small mb-0">Name</label>
+                    <input id="layout-name" class="form-control form-control-sm" maxlength="60" autocomplete="off">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <button type="button" class="btn btn-sm btn-crimson" id="save-button">Save</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="save-as-new-button">Save as new</button>
+                        <span id="save-status" class="small" aria-live="polite"></span>
+                    </div>
+                    <p id="save-error" class="small text-danger mb-0" role="alert" hidden></p>
+                    <p class="small mb-0 mt-1">Your layouts for this room:</p>
+                    <ul class="small mb-0 ps-3" id="saved-layouts"></ul>
+                    {# Sharing (S7), once the layout is saved. saving.js shows it. #}
+                    <div id="share-controls" class="mt-2" hidden>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="share-button">Share a read-only link</button>
+                        <div id="share-link" hidden>
+                            <label for="share-url" class="form-label small mb-0">Anyone with this link can look (not change):</label>
+                            <div class="input-group input-group-sm">
+                                <input id="share-url" class="form-control" readonly>
+                                <button type="button" class="btn btn-outline-secondary" id="copy-share">Copy</button>
+                            </div>
+                            <button type="button" class="btn btn-link btn-sm text-danger p-0" id="stop-sharing">Stop sharing</button>
+                        </div>
+                        <a class="small d-inline-block mt-1" id="shopping-list-link" href="#">Printable shopping list</a>
+                    </div>
+                {% else %}
+                    <h2 class="planner-heading">Your layout</h2>
+                    <p class="small mb-0">
+                        <a href="{{ url_for('pages.login') }}">Log in to save this layout</a>
+                        or <a href="{{ url_for('pages.register') }}">create an account</a>.
+                        You can move furniture without one, but it won't be kept.
+                    </p>
+                {% endif %}
+            </section>
+
+            {# Suites with several rooms: point the camera at one room (main.js).
+               Hidden for a one-room suite. #}
+            <section id="room-focus" hidden>
+                <h2 class="planner-heading">Rooms</h2>
+                <div class="d-flex flex-wrap gap-1" id="room-focus-buttons" role="group" aria-label="Look at a room"></div>
+                <p class="small text-body-secondary mb-0">
+                    Pick a room to look into it, or turn the view: walls between you and a room drop out of the way.
+                </p>
+            </section>
+
+            {% if mode != "view" %}
+            {# The selected item's name, size, issue and Rotate/Delete float above
+               it in the 3D view (itemTools.js). This line repeats them for screen
+               readers, which announce it whenever it changes (panel.js). #}
+            <p id="selection-status" class="visually-hidden" role="status" aria-live="polite"></p>
+            <section>
+                <h2 class="planner-heading">Harvard furniture</h2>
+                <div class="catalog-grid" id="catalog-harvard"></div>
+            </section>
+            <section>
+                <h2 class="planner-heading">Things to buy</h2>
+                <div class="catalog-grid" id="catalog-purchase"></div>
+            </section>
+            {# "Will it fit?" (SPEC.md 8.6): try any item by its size. panel.js checks
+               it (rules.checkCustomItem) and adds it as a custom item. #}
+            <section id="will-it-fit">
+                <h2 class="planner-heading">Will it fit?</h2>
+                <form id="custom-form" class="custom-grid" novalidate>
+                    <div class="custom-wide">
+                        <label for="custom-name" class="form-label small mb-0">Name</label>
+                        <input id="custom-name" class="form-control form-control-sm" maxlength="60" placeholder="e.g. Bean bag chair" autocomplete="off">
+                    </div>
+                    <div>
+                        <label for="custom-width" class="form-label small mb-0">Width (in)</label>
+                        <input id="custom-width" class="form-control form-control-sm" type="number" min="1" max="200" step="1" inputmode="numeric">
+                    </div>
+                    <div>
+                        <label for="custom-depth" class="form-label small mb-0">Depth (in)</label>
+                        <input id="custom-depth" class="form-control form-control-sm" type="number" min="1" max="200" step="1" inputmode="numeric">
+                    </div>
+                    <div>
+                        <label for="custom-height" class="form-label small mb-0">Height (in)</label>
+                        <input id="custom-height" class="form-control form-control-sm" type="number" min="1" max="120" step="1" inputmode="numeric">
+                    </div>
+                    <p id="custom-error" class="custom-wide small text-danger mb-0" role="alert" hidden></p>
+                    <button type="submit" class="btn btn-sm btn-crimson custom-wide">Add to the suite</button>
+                </form>
+            </section>
+            {% endif %}
+            <section>
+                <h2 class="planner-heading">In this suite <span id="room-item-count"></span></h2>
+                {# A button per item, so items can be selected with the keyboard too. #}
+                <ul class="list-unstyled mb-0 room-items" id="room-items"></ul>
+            </section>
+            {# Things to buy in this layout (SPEC.md 8.6); panel.js keeps it up to date. #}
+            <section>
+                <h2 class="planner-heading">Shopping list</h2>
+                <ul class="small mb-0 ps-3" id="shopping-items"></ul>
+            </section>
+            <section>
+                <h2 class="planner-heading">Moving around</h2>
+                <p class="small text-body-secondary mb-2">
+                    Drag the room to turn it. Scroll or pinch to zoom.
+                    Right-drag or two-finger drag to slide the view.
+                    Click a door to open or close it.
+                </p>
+                {% if mode != "view" %}
+                    <p class="small text-body-secondary mb-0">
+                        Click a piece to select it: Rotate, Flip (half turn) and Delete appear above it.
+                        Drag to move it, even over other furniture: let go on top of something and it slides to the nearest free spot.
+                        Walls are solid: hold <kbd>Shift</kbd> while dragging to take it into another room.
+                        <kbd>R</kbd> turns, <kbd>F</kbd> flips, arrow keys nudge 1 in (<kbd>Shift</kbd> for 6 in), <kbd>Delete</kbd> removes, <kbd>Esc</kbd> deselects.
+                    </p>
+                {% endif %}
+            </section>
+        </aside>
+
+        <div class="planner-scene">
+            {# main.js replaces this canvas with a message if WebGL is unavailable. #}
+            <canvas id="scene" aria-label="3D view of the room" draggable="false"></canvas>
+            {# View controls (SPEC.md 8.7): 3D or floor plan, and zoom for people
+               without a scroll wheel. main.js wires them up. #}
+            <div class="scene-tools" role="toolbar" aria-label="View">
+                <div class="btn-group btn-group-sm" role="group" aria-label="View mode">
+                    <button type="button" class="btn btn-light" data-view="3d" aria-pressed="true">3D</button>
+                    <button type="button" class="btn btn-light" data-view="plan" aria-pressed="false">Floor plan</button>
+                </div>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Zoom">
+                    <button type="button" class="btn btn-light" data-zoom="in" aria-label="Zoom in">+</button>
+                    <button type="button" class="btn btn-light" data-zoom="out" aria-label="Zoom out">−</button>
+                </div>
+            </div>
+            {% if mode != "view" %}
+                {# Rotate and Delete just above the selected item; itemTools.js moves
+                   it there every frame. The icons are drawn inline as SVG. #}
+                <div id="item-tools" class="item-tools" role="group" aria-label="Selected item" hidden>
+                    <div class="item-tools-row">
+                    <button type="button" class="btn" data-tool="rotate" aria-label="Rotate 90°" title="Rotate 90° (R)">
+                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"
+                             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M12.4 1.4v3.3H9.1"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="btn" data-tool="flip" aria-label="Flip round (turn 180°)" title="Flip round, 180° (F)">
+                        {# Two arrows turning opposite ways: a half turn. #}
+                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"
+                             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6.2A5 5 0 0 1 12.4 4.6"/><path d="M12.9 2v2.9H10"/>
+                            <path d="M13 9.8A5 5 0 0 1 3.6 11.4"/><path d="M3.1 14v-2.9H6"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="btn item-tools-delete" data-tool="delete" aria-label="Delete" title="Delete (Delete key)">
+                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"
+                             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2.5 4h11M6.2 4V2.5h3.6V4M4 4l.7 9.5h6.6L12 4M6.6 6.8v4.2M9.4 6.8v4.2"/>
+                        </svg>
+                    </button>
+                    </div>
+                    {# Only when an action didn't happen ("No room to turn it here"),
+                       until the next change. #}
+                    <p class="item-tools-note" id="item-tools-note" hidden></p>
+                </div>
+            {% endif %}
+            {# "Everything fits" or "N items don't fit" (SPEC.md 4.5 rule 8); panel.js
+               fills it, and screen readers announce changes. #}
+            <div id="fit-status" class="fit-pill" role="status" aria-live="polite" hidden></div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/planner/main.js') }}"></script>
+{% endblock %}

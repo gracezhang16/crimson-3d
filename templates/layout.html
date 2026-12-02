@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} · Crimson3D</title>
+    {# A tiny crimson square as the tab icon, written into the page so browsers
+       don't request /favicon.ico (a 404 shows as an error in the console). #}
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23a51c30'/%3E%3C/svg%3E">
+    {# Preload the two main fonts so headings don't visibly switch font on load. #}
+    <link rel="preload" href="{{ url_for('static', filename='vendor/fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ url_for('static', filename='vendor/fonts/fraunces-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+
+    <!-- Bootstrap is vendored (saved in static/) so the site works offline. -->
+    <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    {% block head %}{% endblock %}
+
+    <!--
+        Import map: tells the browser where `import ... from "three"` lives,
+        because there is no bundler to work it out. It must come before any
+        <script type="module">. "three/addons/" maps a whole folder, so
+        "three/addons/OrbitControls.js" loads static/vendor/three/OrbitControls.js.
+    -->
+    <script type="importmap">
+        { "imports": {
+            "three": "/static/vendor/three/three.module.js",
+            "three/addons/": "/static/vendor/three/"
+        } }
+    </script>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    {# `endpoint` names the current route (e.g. "pages.my_layouts") so the
+       matching navbar link can be marked as the current page. #}
+    {% set endpoint = request.endpoint or "" %}
+    {# data-bs-theme="dark" on the black navbar alone makes Bootstrap draw its
+       menu button and dropdowns in light-on-dark colours. #}
+    <nav class="navbar navbar-expand-md c3-navbar sticky-top" data-bs-theme="dark">
+        <div class="container">
+            <a class="navbar-brand c3-brand" href="{{ url_for('pages.index') }}">
+                {# A small isometric cube: the "3D" in Crimson3D. Decorative only. #}
+                <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+                    <path d="M13 2 23 7.5v11L13 24 3 18.5v-11Z" fill="#a51c30"/>
+                    <path d="M13 2 23 7.5 13 13 3 7.5Z" fill="#e2566b"/>
+                    <path d="M13 13v11l10-5.5v-11Z" fill="#7d1424"/>
+                </svg>
+                <span>Crimson<span class="accent">3D</span></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar"
+                    aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbar">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link {{ 'active' if endpoint in ('pages.index', 'pages.dorm', 'pages.suite_type') }}"
+                        href="{{ url_for('pages.index') }}" {% if endpoint == 'pages.index' %}aria-current="page"{% endif %}>Dorms</a></li>
+                    {% if user %}
+                        {# "My suite" only for students an admin has assigned a room (SPEC.md 1). #}
+                        {% if user.suite_id %}
+                            <li class="nav-item"><a class="nav-link {{ 'active' if endpoint == 'pages.my_suite' }}" href="{{ url_for('pages.my_suite') }}">My suite</a></li>
+                        {% endif %}
+                        <li class="nav-item"><a class="nav-link {{ 'active' if endpoint == 'pages.my_layouts' }}"
+                            href="{{ url_for('pages.my_layouts') }}" {% if endpoint == 'pages.my_layouts' %}aria-current="page"{% endif %}>My layouts</a></li>
+                        {% if user.role == "admin" %}
+                            <li class="nav-item"><a class="nav-link {{ 'active' if endpoint.startswith('admin.') }}" href="{{ url_for('admin.index') }}">Admin</a></li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+                {# `user` comes from inject_user() in app.py. #}
+                <ul class="navbar-nav">
+                    {% if user %}
+                        <li class="nav-item"><span class="navbar-text me-md-3">{{ user.email }}</span></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('pages.logout') }}">Log out</a></li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('pages.register') }}">Register</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('pages.login') }}">Log in</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="container mt-3">
+                {% for message in messages %}
+                    <div class="alert alert-info" role="alert">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    {# Pages can replace main_class; the planner uses the full width. #}
+    <main class="{% block main_class %}container py-4{% endblock %} flex-grow-1">
+        {% block main %}{% endblock %}
+    </main>
+
+    <footer class="c3-footer py-3 text-center small">
+        <div class="container">
+            Crimson3D is an unofficial student project and is not affiliated with Harvard University.
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

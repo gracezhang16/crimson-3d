@@ -1,0 +1,644 @@
+/* Site-wide styles. Use Bootstrap utility classes first; add rules here only
+   when Bootstrap has no utility for it. The planner has its own planner.css.
+
+   The look: white pages with crimson accents, framed by a black navbar and
+   footer with a thin crimson rule. Bootstrap's own colour variables are set
+   below, so forms, tables, cards and alerts follow without extra CSS.
+
+   Contrast: crimson #a51c30 on white is about 7:1, so it works for text,
+   links and buttons alike; muted text #6b6266 is about 5.8:1. */
+
+/* --- Fonts (vendored in static/vendor/fonts, SIL Open Font Licence) -------
+   Variable fonts: one file holds every weight. font-display: swap shows the
+   text straight away in a fallback font while the file loads. */
+@font-face {
+    font-family: "Inter";
+    src: url("../vendor/fonts/inter-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Fraunces";
+    src: url("../vendor/fonts/fraunces-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Fraunces";
+    src: url("../vendor/fonts/fraunces-latin-wght-italic.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* --- Colour and type tokens ---------------------------------------------- */
+:root {
+    --crimson: #a51c30;            /* buttons, accents, links */
+    --crimson-deep: #7d1424;       /* hover and pressed */
+    --crimson-bright: #a51c30;     /* crimson text (on white the main crimson reads well) */
+    --crimson-soft: #fbeef0;       /* tinted panels */
+    --c3-ink: #0f0d10;             /* navbar and footer */
+    --c3-bg: #ffffff;              /* page */
+    --c3-surface: #ffffff;         /* cards */
+    --c3-surface-raised: #f7f4f3;  /* panels, catalog buttons */
+    --c3-line: #e6e0de;            /* borders */
+    --c3-text: #1c1719;            /* near-black, a touch warm */
+    --c3-heading: #120f11;
+    --c3-muted: #6b6266;
+    --c3-blue: #2f5d8a;            /* measurements, like dimension text */
+    --c3-nav-height: 3.75rem;      /* the navbar's height; the planner fills the rest */
+
+    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    /* Bootstrap's own variables, so its components use our palette. */
+    --bs-body-font-family: var(--font-body);
+    --bs-body-bg: var(--c3-bg);
+    --bs-body-color: var(--c3-text);
+    --bs-body-color-rgb: 28, 23, 25;
+    --bs-emphasis-color: var(--c3-heading);
+    --bs-secondary-color: var(--c3-muted);
+    --bs-secondary-bg: var(--c3-surface-raised);
+    --bs-tertiary-bg: var(--c3-surface-raised);
+    --bs-border-color: var(--c3-line);
+    --bs-link-color: var(--crimson);
+    --bs-link-color-rgb: 165, 28, 48;
+    --bs-link-hover-color: var(--crimson-deep);
+    --bs-link-hover-color-rgb: 125, 20, 36;
+    --bs-focus-ring-color: rgb(165 28 48 / 30%);
+    --bs-border-radius: 0.6rem;
+    --bs-border-radius-sm: 0.45rem;
+    --bs-border-radius-lg: 0.9rem;
+}
+
+body {
+    background: var(--c3-bg);
+    letter-spacing: -0.005em;
+}
+
+h1, h2, h3, .h1, .h2, .h3, .display-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--c3-heading);
+}
+
+::selection {
+    background: rgb(165 28 48 / 20%);
+}
+
+/* Keyboard focus stays clearly visible (SPEC.md 11). */
+:focus-visible {
+    outline: 2px solid var(--crimson);
+    outline-offset: 2px;
+}
+
+/* --- Navbar (black, with a crimson rule) ------------------------------------ */
+.c3-navbar {
+    min-height: var(--c3-nav-height);
+    background: var(--c3-ink);
+    box-shadow: inset 0 -3px 0 var(--crimson);  /* a crimson rule along the bottom */
+}
+
+.c3-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+    color: #fff;
+}
+
+.c3-brand:hover {
+    color: #fff;
+}
+
+.c3-brand .accent {
+    color: #e2566b;  /* brighter crimson, readable on the black bar */
+}
+
+.c3-navbar .nav-link {
+    color: #bdb5b1;
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+}
+
+.c3-navbar .nav-link:hover,
+.c3-navbar .nav-link:focus-visible {
+    color: #fff;
+}
+
+.c3-navbar .nav-link.active {
+    color: #fff;
+    border-bottom-color: #e2566b;
+}
+
+.c3-navbar .navbar-text {
+    color: #bdb5b1;
+    font-size: 0.875rem;
+}
+
+.c3-navbar :focus-visible {
+    outline-color: #e2566b;
+}
+
+/* Line up the email, links and buttons on one baseline. */
+@media (min-width: 768px) {
+    .c3-navbar .navbar-nav {
+        align-items: center;
+    }
+}
+
+/* --- Buttons, forms, cards, lists, tables, alerts ----------------------------- */
+
+/* Primary button in the site colour (Bootstrap's btn-primary is blue). */
+.btn-crimson {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--crimson);
+    --bs-btn-border-color: var(--crimson);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--crimson-deep);
+    --bs-btn-hover-border-color: var(--crimson-deep);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #631020;
+    --bs-btn-active-border-color: #631020;
+    --bs-btn-disabled-bg: var(--crimson);
+    --bs-btn-disabled-border-color: var(--crimson);
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgb(165 28 48 / 22%);
+}
+
+.btn-crimson:hover {
+    box-shadow: 0 6px 18px rgb(165 28 48 / 32%);
+}
+
+.form-control,
+.form-select {
+    border-color: #ddd5d2;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--crimson);
+    box-shadow: 0 0 0 0.2rem rgb(165 28 48 / 15%);
+}
+
+.form-control::placeholder {
+    color: #9a9195;
+}
+
+.form-check-input:checked {
+    background-color: var(--crimson);
+    border-color: var(--crimson);
+}
+
+.form-check-input:focus {
+    border-color: var(--crimson);
+    box-shadow: 0 0 0 0.2rem rgb(165 28 48 / 15%);
+}
+
+.card {
+    --bs-card-bg: var(--c3-surface);
+    --bs-card-border-color: var(--c3-line);
+}
+
+.list-group {
+    --bs-list-group-border-color: var(--c3-line);
+    --bs-list-group-action-hover-bg: var(--crimson-soft);
+    --bs-list-group-action-hover-color: var(--c3-heading);
+}
+
+.table {
+    --bs-table-border-color: var(--c3-line);
+}
+
+.table > thead th {
+    color: var(--c3-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* Flash messages and info alerts: a soft crimson panel instead of blue. */
+.alert-info {
+    --bs-alert-bg: var(--crimson-soft);
+    --bs-alert-border-color: #f0c9cf;
+    --bs-alert-color: var(--c3-text);
+}
+
+.breadcrumb {
+    --bs-breadcrumb-divider-color: var(--c3-muted);
+    --bs-breadcrumb-item-active-color: var(--c3-muted);
+    font-size: 0.875rem;
+}
+
+kbd {
+    background: var(--c3-surface-raised);
+    border: 1px solid var(--c3-line);
+    color: var(--c3-text);
+}
+
+/* --- Page pieces ------------------------------------------------------------ */
+
+/* Home page hero. */
+.hero {
+    padding: 3rem 0 2.25rem;
+}
+
+.eyebrow {
+    color: var(--crimson);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.display-title {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    line-height: 1.05;
+    max-width: 16ch;
+}
+
+.display-title em {
+    color: var(--crimson);
+    font-style: italic;
+}
+
+.hero .lead {
+    color: var(--c3-muted);
+    max-width: 38rem;
+}
+
+.hero-search {
+    max-width: 36rem;
+}
+
+.hero-search .form-control {
+    padding: 0.8rem 1rem;
+}
+
+/* On phones, the large search box drops to normal text so its hint fits. */
+@media (max-width: 575.98px) {
+    .hero-search .form-control,
+    .hero-search .btn {
+        font-size: 1rem;
+    }
+}
+
+/* Decorative room drawing beside the home page headline. */
+.hero-art {
+    width: 100%;
+    max-width: 440px;
+    filter: drop-shadow(0 24px 40px rgb(15 13 16 / 12%));
+}
+
+.hero-art text {
+    font-family: var(--font-mono);
+}
+
+.section-title {
+    font-size: 1.35rem;
+    margin-bottom: 1rem;
+}
+
+/* Dorm cards on the home page. */
+.dorm-card {
+    display: block;
+    height: 100%;
+    padding: 1.25rem 1.25rem 1.1rem;
+    background: var(--c3-surface);
+    border: 1px solid var(--c3-line);
+    border-radius: var(--bs-border-radius-lg);
+    color: var(--c3-text);
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgb(15 13 16 / 5%);
+    transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.dorm-card:hover,
+.dorm-card:focus-visible {
+    border-color: var(--crimson);
+    color: var(--c3-text);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgb(15 13 16 / 10%), 0 0 0 1px var(--crimson);
+}
+
+.dorm-card-name {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--c3-heading);
+}
+
+.dorm-card-meta {
+    color: var(--c3-muted);
+    font-size: 0.875rem;
+}
+
+.dorm-card-arrow {
+    color: var(--crimson);
+    transition: transform 0.15s;
+}
+
+.dorm-card:hover .dorm-card-arrow {
+    transform: translateX(4px);
+}
+
+/* Room type cards on dorm pages lift on hover too. */
+.card.h-100 {
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.card.h-100:hover {
+    border-color: rgb(165 28 48 / 45%);
+    box-shadow: 0 10px 28px rgb(15 13 16 / 8%);
+}
+
+/* Short forms (login, register) as a card, not stretching across wide screens. */
+.narrow-form {
+    max-width: 24rem;
+    padding: 2rem;
+    background: var(--c3-surface);
+    border: 1px solid var(--c3-line);
+    border-radius: var(--bs-border-radius-lg);
+    box-shadow: 0 10px 30px rgb(15 13 16 / 6%);
+}
+
+/* Keep the room facts card a readable width on wide screens. */
+.narrow-card {
+    max-width: 36rem;
+}
+
+/* Tables that turn into stacked blocks on phones (My layouts): no sideways
+   scrolling to reach the buttons. Each cell shows its column name from its
+   data-label attribute, since the header row is hidden. */
+@media (max-width: 767.98px) {
+    .stack-table thead {
+        display: none;
+    }
+
+    .stack-table tr {
+        display: block;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    .stack-table td {
+        display: block;
+        padding: 0.15rem 0;
+        border: 0;
+        text-align: start !important;
+    }
+
+    .stack-table td[data-label]::before {
+        content: attr(data-label) ": ";
+        color: var(--bs-secondary-color);
+        font-size: 0.875em;
+    }
+
+    .stack-table .row-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.375rem;
+        padding-top: 0.5rem;
+        white-space: normal !important;
+    }
+
+    .stack-table td:first-child .layout-name {
+        font-weight: 600;
+    }
+}
+
+/* A small colour sample next to a furniture item's name (admin catalog). */
+.swatch {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 0.2rem;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    vertical-align: -0.1rem;
+}
+
+/* The suite facts page: wide enough for its table of rooms. */
+.facts-card {
+    max-width: 50rem;
+}
+
+.c3-footer {
+    background: var(--c3-ink);
+    color: #a8a09c;
+    box-shadow: inset 0 3px 0 var(--crimson);
+}
+
+/* Legacy class kept for any page still using it. */
+.bg-crimson {
+    background-color: var(--crimson);
+}
+
+/* --- Admin room builder preview (builder/preview.js draws the SVG) --- */
+.builder-preview svg {
+    aspect-ratio: 4 / 3;
+    background: #fff;
+}
+
+.preview-floor {
+    fill: #f6f1e7;
+}
+
+.preview-grid line {
+    stroke: #ddd3c1;
+    stroke-width: 1;
+}
+
+.preview-walls {
+    fill: none;
+    stroke: #1b2230;
+    stroke-width: 2.5;
+    stroke-linejoin: miter;
+}
+
+/* The gap between where an unclosed walk ends and where it started. */
+.preview-gap {
+    stroke: #dc3545;
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+}
+
+.preview-label {
+    fill: var(--c3-blue);
+    font-family: var(--font-mono);
+}
+
+.preview-letter {
+    fill: var(--crimson-bright);
+    font-weight: 700;
+}
+
+/* Features, in the same colours as the 3D planner (planner/features.js). */
+.preview-door-zone {
+    fill: rgb(165 28 48 / 12%);
+}
+
+.preview-door-leaf {
+    stroke: #8b5a2b;
+    stroke-width: 6;
+}
+
+.preview-window-line {
+    stroke: #4f8fcf;
+    stroke-width: 2;
+}
+
+.preview-closet-box {
+    fill: rgb(201 185 156 / 35%);
+    stroke: #a08f70;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 3;
+}
+
+.preview-radiator-box {
+    fill: #9aa1ad;
+    stroke: #6d737e;
+    stroke-width: 1;
+}
+
+.preview-outlet-dot {
+    fill: #1b2230;
+}
+
+/* Arrows at each wall's left corner: where distances are measured from. */
+.preview-corner-arrow {
+    stroke: var(--crimson-bright);
+    stroke-width: 1.5;
+}
+
+.preview-arrowhead {
+    fill: var(--crimson-bright);
+}
+
+/* Suites in the preview: rooms not being edited are lighter and clickable. */
+.preview-room:not(.is-selected) {
+    opacity: 0.5;
+    cursor: pointer;
+}
+
+.preview-room:not(.is-selected):hover {
+    opacity: 0.75;
+}
+
+.preview-room-name {
+    fill: var(--crimson);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* Clicking a wall of the room being edited jumps to its length box. The
+   line is invisible but wide, and pointer-events: stroke makes it clickable. */
+.preview-wall-hit {
+    stroke: transparent;
+    stroke-width: 14;
+    pointer-events: stroke;
+    cursor: pointer;
+}
+
+.preview-wall-hit:hover {
+    stroke: rgb(165 28 48 / 25%);
+}
+
+/* Drawing a room's outline on the preview (A8, builder/draw.js). */
+.builder-preview svg.is-drawing {
+    cursor: crosshair;
+}
+
+.draw-other-room {
+    fill: #f1ede6;
+    stroke: #b9b2a6;
+    stroke-width: 1.5;
+}
+
+.draw-walls {
+    fill: none;
+    stroke: #1b2230;
+    stroke-width: 2.5;
+    stroke-linejoin: miter;
+}
+
+.draw-guide {
+    stroke: var(--crimson-bright);
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+}
+
+.draw-corner,
+.draw-pointer {
+    fill: #1b2230;
+}
+
+.draw-pointer {
+    fill: var(--crimson-bright);
+}
+
+/* The first corner: a ring to click to close the shape. */
+.draw-first-corner {
+    fill: #fff;
+    stroke: var(--crimson-bright);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+}
+
+/* A wall row whose length was just changed to keep the room closed. */
+.wall-row.wall-adjusted td {
+    animation: wall-adjusted 1.2s ease-out;
+}
+
+@keyframes wall-adjusted {
+    from { background-color: rgb(255 214 102 / 60%); }
+    to { background-color: transparent; }
+}
+
+/* Keep the sticky preview just below the (also sticky) navbar on wide
+   screens, and under it when they meet, not on top of it. */
+.builder-preview.sticky-lg-top {
+    top: calc(var(--c3-nav-height) + 1rem);
+    z-index: 1;
+}
+
+/* Builder features table: number boxes just wide enough for 3 digits, and
+   dropdowns wide enough to read ("Radiator", "F (removed)"). */
+.features-table .feature-number {
+    width: 4.25rem;
+}
+
+.features-table .feature-kind {
+    min-width: 7rem;
+}
+
+.features-table .feature-wall {
+    min-width: 4.5rem;
+}
+
+/* The builder's room editor: one card for the selected room. */
+.room-editor {
+    padding: 1rem 1rem 1.25rem;
+    border: 1px solid var(--c3-line);
+    border-left: 3px solid var(--crimson);
+    border-radius: var(--bs-border-radius-lg);
+    background: var(--c3-surface-raised);
+}
+
+#room-tabs .btn[aria-pressed="true"] {
+    font-weight: 600;
+}
+
+.place-gap {
+    width: 5rem;
+}
