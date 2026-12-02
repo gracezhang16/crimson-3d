@@ -68,6 +68,8 @@ export function buildRoom(geometry) {
    * @param {number | null} [focus] - index of the room in focus, or null for the whole suite
    * @param {boolean} [plan] - true in floor plan view
    */
+  let wallFeaturesShown = true; // false while the walls rise in the opening show (animate.playIntro)
+
   function update(camera, focus = null, plan = false) {
     const cameraPlan = [camera.position.x, camera.position.z];
     rooms.forEach(({ outline, wallParts, features }, r) => {
@@ -79,13 +81,23 @@ export function buildRoom(geometry) {
         } else {
           setWallHeight(part.mesh, part.isStub ? STUB_HEIGHT : ceiling);
         }
-        features.onWall[i].visible = !part.isStub;
+        features.onWall[i].visible = !part.isStub && wallFeaturesShown;
       });
     });
   }
 
+  /**
+   * Show or hide everything mounted on the walls (windows, doors, closets,
+   * outlets). The opening show hides them while the walls grow, because
+   * stretching the room upward would otherwise slide a window up from the floor.
+   * @param {boolean} shown
+   */
+  function showWallFeatures(shown) {
+    wallFeaturesShown = shown;
+  }
+
   return {
-    group, bounds, roomBounds, update,
+    group, bounds, roomBounds, update, showWallFeatures,
     walls: rooms.flatMap((room) => room.wallParts),
     doors: rooms.flatMap((room) => room.features.doors),
   };

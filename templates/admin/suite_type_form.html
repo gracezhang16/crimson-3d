@@ -207,6 +207,7 @@
                     Measure each distance along the wall from its <strong>left corner</strong> as you
                     stand inside the room facing that wall (the red arrows in the preview) to the
                     nearer edge of the door or window. All sizes in inches.
+                    A window's <strong>sill</strong> is how far up its bottom edge is, from the floor (usually 24 to 36).
                 </p>
                 <div class="table-responsive">
                     <table class="table table-sm align-middle mb-2 features-table" id="features-table">
@@ -217,7 +218,7 @@
                                 <th scope="col">From left corner</th>
                                 <th scope="col">Width</th>
                                 <th scope="col">Height</th>
-                                <th scope="col">Sill</th>
+                                <th scope="col">Sill (in up)</th>
                                 <th scope="col">Depth</th>
                                 <th scope="col"><span class="visually-hidden">Remove</span></th>
                             </tr>
@@ -359,7 +360,7 @@
                 <td><input class="form-control form-control-sm feature-number" data-field="height" type="number"
                            min="1" step="1" inputmode="numeric" aria-label="Height, inches" placeholder="80"></td>
                 <td><input class="form-control form-control-sm feature-number" data-field="sill" type="number"
-                           min="0" step="1" inputmode="numeric" aria-label="Sill height above the floor, inches (windows)"></td>
+                           min="0" step="1" inputmode="numeric" aria-label="Sill height above the floor, inches (windows)" placeholder="30"></td>
                 <td><input class="form-control form-control-sm feature-number" data-field="depth" type="number"
                            min="1" step="1" inputmode="numeric" aria-label="Depth from the wall, inches (radiators)" placeholder="6"></td>
                 <td class="text-end">
@@ -367,8 +368,10 @@
                             aria-label="Remove feature">×</button>
                 </td>
             </tr>
-            <tr class="feature-error-row table-danger" hidden>
-                <td colspan="8" class="small feature-error"></td>
+            {# Problems (red, block saving) or a warning (amber, e.g. a very low
+               sill, which is allowed). main.js picks the colour. #}
+            <tr class="feature-error-row" hidden>
+                <td colspan="8" class="small"><span class="feature-error"></span><span class="feature-warning"></span></td>
             </tr>
         </tbody>
     </template>

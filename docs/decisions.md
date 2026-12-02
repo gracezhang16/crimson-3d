@@ -538,3 +538,18 @@ Grace's idea, for fun: real doors.
 - **Cause**: the browser's own drag-and-drop. After a press-and-hold (Safari), or when something in the view was selected (a double-click selects the HTML labels over the canvas), the browser started dragging a *snapshot* of the 3D view about on top of the live one, which looked like a second, layered image.
 - **Fix**: the 3D view can't be selected (`user-select: none`, and no long-press menu on iOS). The canvas can't be dragged (`draggable="false"`, `-webkit-user-drag: none`). main.js cancels any `dragstart` inside the view, as a backstop for browsers that ignore the CSS. Our own pointer handlers still do all the moving.
 - **Testing**: headless Chrome's simulated mouse doesn't start real drag-and-drop, so the bug couldn't be reproduced there. The fix was checked by its effects (computed styles, a cancelled `dragstart`), and press-and-hold dragging still turns the view and moves furniture. Grace to confirm in her own browser.
+
+## 2026-12-02 (Fix: windows sliding up from the floor in the opening show)
+
+- **Cause**: "walls rise" stretches the whole room group upward from the floor, so everything mounted on the walls is stretched with it. A window 30 in up started at floor level and slid up the wall.
+- **Fix**: while the walls grow, everything mounted on them (windows, doors, closets, outlets) is hidden, through `room.showWallFeatures`, a switch that `room.update`'s dollhouse rule respects. They appear once the walls are up. With reduce motion, or when the show is skipped, they never disappear. Radiators stand on the floor and still grow with the walls, like furniture. Checked in slow motion (5×).
+
+## 2026-12-02 (Windows on the floor: a data slip, and a clearer sill field)
+
+- **Cause**: the "Four-bedroom suite" in Grace's database had every window saved with `sill: 2`. The planner drew them correctly, 2 in off the floor. The builder's column just said "Sill", with no unit or example (only screen readers heard "inches"), so "2" was most likely meant as 2 ft. Fixed in the data at Grace's choice (sill 30 in, checked with `validate_suite`; the old database was backed up first).
+- **Builder changes**:
+  - The column now reads "Sill (in up)", and the features help text says what a sill is.
+  - The sill box shows a placeholder of 30.
+  - Choosing "Window" fills in sill 30 and height 54 if those boxes are empty.
+  - A sill under 12 in shows an amber warning under the row.
+- **A warning, not an error**: low windows (or a window seat) can be real, so saving is still allowed. The check (`state.windowWarning`) is kept apart from `featureProblems`, which blocks saving and must match the server word for word (shared fixture). So the contract is unchanged. A real problem in the same row (shown in red) takes priority over the warning.

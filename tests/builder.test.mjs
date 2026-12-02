@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import {
+  windowWarning,
   buildGeometry,
   buildSuite,
   featureFromValues,
@@ -383,4 +384,28 @@ test("a new hallway starts long and thin, and builds as a hallway", () => {
   const { geometry, errors } = buildSuite({ ceiling: 102, rooms: [parseRoom(newRoom("Bedroom A")), parseRoom(hallway)] });
   assert.deepEqual(errors, []);
   assert.equal(geometry.rooms[1].kind, "hallway");
+});
+
+
+// --- Windows with a very low sill (2026-12-02): a warning, never an error ---------
+
+test("windowWarning: a window with a sill under 12 in gets a gentle warning", () => {
+  assert.match(windowWarning({ kind: "window", sill: 2 }), /^Very low sill \(2 in\)/);
+  assert.match(windowWarning({ kind: "window", sill: 0 }), /inches from the floor/);
+});
+
+test("windowWarning: typical sills, empty boxes and other features never warn", () => {
+  assert.equal(windowWarning({ kind: "window", sill: 30 }), null);
+  assert.equal(windowWarning({ kind: "window", sill: 12 }), null);
+  assert.equal(windowWarning({ kind: "window", sill: NaN }), null);   // still being typed
+  assert.equal(windowWarning({ kind: "door", sill: 2 }), null);
+});
+
+test("a low sill is still a valid window (the warning never blocks saving)", () => {
+  const { general, perFeature } = featureProblems(
+    [[0, 0], [114, 0], [114, 150], [0, 150]],
+    [{ kind: "window", wall: 0, offset: 10, width: 34, height: 40, sill: 2 }],
+    96,
+  );
+  assert.deepEqual([...general, ...perFeature.flat()], []);
 });

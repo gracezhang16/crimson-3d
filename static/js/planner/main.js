@@ -118,7 +118,7 @@ async function start(canvas, config) {
   // The opening show (animate.js): walls rise, then the furniture drops in.
   // Any click or key in the 3D view skips to the end. "capture" runs this
   // before the planner's own pointer handling, so the click then works normally.
-  playIntro(animator, room.group, layout.entries());
+  playIntro(animator, room, layout.entries());
   const skip = () => { if (animator.busy()) animator.finishAll(); };
   canvas.addEventListener("pointerdown", skip, { capture: true });
   window.addEventListener("keydown", skip, { capture: true });
