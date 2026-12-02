@@ -538,3 +538,8 @@ Grace's idea, for fun: real doors.
 - **Cause**: the browser's own drag-and-drop. After a press-and-hold (Safari), or when something in the view was selected (a double-click selects the HTML labels over the canvas), the browser started dragging a *snapshot* of the 3D view about on top of the live one, which looked like a second, layered image.
 - **Fix**: the 3D view can't be selected (`user-select: none`, and no long-press menu on iOS). The canvas can't be dragged (`draggable="false"`, `-webkit-user-drag: none`). main.js cancels any `dragstart` inside the view, as a backstop for browsers that ignore the CSS. Our own pointer handlers still do all the moving.
 - **Testing**: headless Chrome's simulated mouse doesn't start real drag-and-drop, so the bug couldn't be reproduced there. The fix was checked by its effects (computed styles, a cancelled `dragstart`), and press-and-hold dragging still turns the view and moves furniture. Grace to confirm in her own browser.
+
+## 2026-12-02 (Fix: windows sliding up from the floor in the opening show)
+
+- **Cause**: "walls rise" stretches the whole room group upward from the floor, so everything mounted on the walls is stretched with it. A window 30 in up started at floor level and slid up the wall.
+- **Fix**: while the walls grow, everything mounted on them (windows, doors, closets, outlets) is hidden, through `room.showWallFeatures`, a switch that `room.update`'s dollhouse rule respects. They appear once the walls are up. With reduce motion, or when the show is skipped, they never disappear. Radiators stand on the floor and still grow with the walls, like furniture. Checked in slow motion (5×).

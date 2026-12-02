@@ -169,15 +169,24 @@ export function createAnimator(requestRender) {
  * Works on three.js objects but needs nothing from three.js itself.
  *
  * @param {ReturnType<typeof createAnimator>} animator
- * @param {{scale: {y: number}}} roomGroup - room.js's group (floors are flat, so only walls grow)
+ * @param {{group: {scale: {y: number}}, showWallFeatures: (shown: boolean) => void}} room - from
+ *   buildRoom() (floors are flat, so stretching its group upward only grows the walls)
  * @param {{group: object, item: {width: number, depth: number}}[]} entries - layout.entries()
  */
-export function playIntro(animator, roomGroup, entries) {
+export function playIntro(animator, room, entries) {
+  const roomGroup = room.group;
   animator.add({
     delay: 0,
     duration: WALLS_MS,
-    before: () => { roomGroup.scale.y = 0.001; },   // 0 exactly would upset the lighting maths
+    // Windows, doors and the like are hidden while the walls grow: stretching
+    // the room upward would slide a window up the wall from the floor. They
+    // appear once the walls are up.
+    before: () => {
+      roomGroup.scale.y = 0.001; // 0 exactly would upset the lighting maths
+      room.showWallFeatures(false);
+    },
     apply: (p) => { roomGroup.scale.y = Math.max(0.001, easeOutCubic(p)); },
+    done: () => room.showWallFeatures(true),
   });
   const delays = dropDelays(entries.map((entry) => entry.item));
   entries.forEach((entry, i) => {
