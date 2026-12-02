@@ -532,3 +532,9 @@ Grace's idea, for fun: real doors.
 - **Visual only**: open or closed isn't saved and doesn't change the rules ("Blocks the door" already covers the swing area). Doors don't block dragging either.
 - **Clicks**: `doors.js` raycasts against the doors *and* the furniture, and only turns a door if it's the nearest thing under the pointer. Furniture in front keeps the click. Hidden doors (on a wall dropped to a stub) can't be clicked, because raycasting doesn't skip hidden objects by itself. A pointing-hand cursor shows over doors.
 - **Checked in headless Chrome** by sweeping the pointer and watching for that cursor: the single's door opens and closes, and a bedroom's doorway door in the two-bedroom suite closes.
+
+## 2026-12-02 (Fix: "second image" when press-and-hold dragging the 3D view)
+
+- **Cause**: the browser's own drag-and-drop. After a press-and-hold (Safari), or when something in the view was selected (a double-click selects the HTML labels over the canvas), the browser started dragging a *snapshot* of the 3D view about on top of the live one, which looked like a second, layered image.
+- **Fix**: the 3D view can't be selected (`user-select: none`, and no long-press menu on iOS). The canvas can't be dragged (`draggable="false"`, `-webkit-user-drag: none`). main.js cancels any `dragstart` inside the view, as a backstop for browsers that ignore the CSS. Our own pointer handlers still do all the moving.
+- **Testing**: headless Chrome's simulated mouse doesn't start real drag-and-drop, so the bug couldn't be reproduced there. The fix was checked by its effects (computed styles, a cancelled `dragstart`), and press-and-hold dragging still turns the view and moves furniture. Grace to confirm in her own browser.

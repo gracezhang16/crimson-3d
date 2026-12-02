@@ -60,6 +60,14 @@
     min-width: 0;
     overflow: hidden;        /* wall labels near the edge are clipped, not drawn over the page */
     background: #e9e5e2;     /* same as the 3D background (scene.js), shown while loading */
+    /* Nothing in the 3D view can be selected or dragged by the browser itself.
+       Otherwise a press-and-hold then drag makes the browser start its own
+       drag-and-drop: it drags a snapshot of the view (or of selected label
+       text) over the live view, which looks like a second, layered image.
+       main.js also cancels any "dragstart" here, for browsers that ignore these. */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none; /* no long-press menu on iPhones and iPads */
 }
 
 .planner-scene canvas {
@@ -71,6 +79,7 @@
     /* Let pointer events reach our code instead of scrolling or zooming the
        page, so touch dragging works (SPEC.md 8.5). */
     touch-action: none;
+    -webkit-user-drag: none; /* Safari would otherwise drag the canvas as an image */
 }
 
 .planner-scene canvas:focus-visible {

@@ -122,6 +122,10 @@ async function start(canvas, config) {
   const skip = () => { if (animator.busy()) animator.finishAll(); };
   canvas.addEventListener("pointerdown", skip, { capture: true });
   window.addEventListener("keydown", skip, { capture: true });
+  // Never let the browser start its own drag-and-drop in the 3D view (it
+  // drags a snapshot of the view about, like a second image on top). Our
+  // pointer handlers do all the dragging here. See also planner.css.
+  container.addEventListener("dragstart", (event) => event.preventDefault());
   // Click a door to open or close it, in every mode (doors.js).
   attachDoors({ canvas, camera: view.camera, doors: room.doors, pickables: layout.pickables, animator });
   let tools = null; // Rotate / Delete over the selected item (not on share pages)

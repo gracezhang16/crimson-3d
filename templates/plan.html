@@ -162,7 +162,7 @@
 
         <div class="planner-scene">
             {# main.js replaces this canvas with a message if WebGL is unavailable. #}
-            <canvas id="scene" aria-label="3D view of the room"></canvas>
+            <canvas id="scene" aria-label="3D view of the room" draggable="false"></canvas>
             {# View controls (SPEC.md 8.7): 3D or floor plan, and zoom for people
                without a scroll wheel. main.js wires them up. #}
             <div class="scene-tools" role="toolbar" aria-label="View">
