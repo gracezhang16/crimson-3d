@@ -22,6 +22,7 @@ import { closeWalk, wallsFromOutline } from "./outline.js";
 import { drawSuite } from "./preview.js";
 import {
   buildSuite, geometryToForm, newRoom, parseInches, parseRoom, positionNextTo, rectangleWalls, wallProblem,
+  windowWarning,
 } from "./state.js";
 
 // Which number boxes each kind of feature uses (SPEC.md 4.2); the rest are
@@ -278,9 +279,16 @@ function refreshFeatures(walls, featureErrors) {
     body.querySelector('[data-field="height"]').placeholder = kind === "radiator" ? "24" : "80";
 
     const problems = featureErrors[i] ?? [];
+    // A warning (amber) only when there's nothing wrong (red) with the row.
+    const warning = problems.length ? null
+      : windowWarning({ kind, sill: parseInches(body.querySelector('[data-field="sill"]').value) });
     body.querySelector(".feature-inputs").classList.toggle("table-danger", problems.length > 0);
-    body.querySelector(".feature-error-row").hidden = problems.length === 0;
+    const problemRow = body.querySelector(".feature-error-row");
+    problemRow.hidden = problems.length === 0 && !warning;
+    problemRow.classList.toggle("table-danger", problems.length > 0);
+    problemRow.classList.toggle("table-warning", Boolean(warning));
     body.querySelector(".feature-error").textContent = problems.join(" ");
+    body.querySelector(".feature-warning").textContent = warning ?? "";
   });
 }
 
@@ -550,6 +558,16 @@ form.addEventListener("input", (event) => {
 form.addEventListener("change", (event) => {
   if (event.target.name === "shape") {
     setShape(event.target.value);
+  }
+  // A row just turned into a window: start it with a typical sill and height
+  // (30 and 54 in), so nobody has to guess what "sill" means.
+  if (event.target.classList.contains("feature-kind") && event.target.value === "window") {
+    const body = event.target.closest("tbody.feature");
+    for (const [name, value] of [["sill", "30"], ["height", "54"]]) {
+      const input = body.querySelector(`[data-field="${name}"]`);
+      if (input.value === "") input.value = value;
+    }
+    update();
   }
 });
 form.addEventListener("click", (event) => {

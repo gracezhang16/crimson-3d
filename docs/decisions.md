@@ -543,3 +543,13 @@ Grace's idea, for fun: real doors.
 
 - **Cause**: "walls rise" stretches the whole room group upward from the floor, so everything mounted on the walls is stretched with it. A window 30 in up started at floor level and slid up the wall.
 - **Fix**: while the walls grow, everything mounted on them (windows, doors, closets, outlets) is hidden, through `room.showWallFeatures`, a switch that `room.update`'s dollhouse rule respects. They appear once the walls are up. With reduce motion, or when the show is skipped, they never disappear. Radiators stand on the floor and still grow with the walls, like furniture. Checked in slow motion (5×).
+
+## 2026-12-02 (Windows on the floor: a data slip, and a clearer sill field)
+
+- **Cause**: the "Four-bedroom suite" in Grace's database had every window saved with `sill: 2`. The planner drew them correctly, 2 in off the floor. The builder's column just said "Sill", with no unit or example (only screen readers heard "inches"), so "2" was most likely meant as 2 ft. Fixed in the data at Grace's choice (sill 30 in, checked with `validate_suite`; the old database was backed up first).
+- **Builder changes**:
+  - The column now reads "Sill (in up)", and the features help text says what a sill is.
+  - The sill box shows a placeholder of 30.
+  - Choosing "Window" fills in sill 30 and height 54 if those boxes are empty.
+  - A sill under 12 in shows an amber warning under the row.
+- **A warning, not an error**: low windows (or a window seat) can be real, so saving is still allowed. The check (`state.windowWarning`) is kept apart from `featureProblems`, which blocks saving and must match the server word for word (shared fixture). So the contract is unchanged. A real problem in the same row (shown in red) takes priority over the warning.

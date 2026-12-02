@@ -210,6 +210,26 @@ export function rectangleWalls(width, length) {
  *   height: number, sill: number, depth: number}} values - numbers or NaN
  * @returns {object}
  */
+// A window's sill under this many inches is probably a mistake (often feet
+// typed as inches: "2" for 2 ft). Only a warning: low windows do exist.
+export const LOW_SILL = 12;
+
+/**
+ * A gentle warning about a feature that's allowed but probably mistyped, or
+ * null. Not one of featureProblems(): those block saving and mirror the
+ * server word for word; this never blocks anything.
+ *
+ * @param {{kind: string, sill?: number}} feature - sill as a number (NaN if empty)
+ * @returns {string | null}
+ */
+export function windowWarning(feature) {
+  if (feature.kind !== "window" || !Number.isInteger(feature.sill) || feature.sill >= LOW_SILL) {
+    return null;
+  }
+  return `Very low sill (${feature.sill} in): the sill is inches from the floor up to the bottom of the window, `
+    + "usually 24 to 36. Saving is still allowed.";
+}
+
 export function featureFromValues({ kind, wall, offset, width, height, sill, depth }) {
   const feature = { kind, wall, offset };
   if (kind === "outlet") {
