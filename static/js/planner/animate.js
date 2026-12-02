@@ -28,6 +28,7 @@ export const ALL_DROPS_MS = 900;    // ...squeezed so the last starts within thi
 export const POP_MS = 320;          // an added item popping in
 export const SHRINK_MS = 200;       // a deleted item shrinking away
 export const GLIDE_MS = 180;        // a dropped item sliding into a free spot
+export const SWING_MS = 350;        // a door swinging open or shut
 export const DROP_FROM = 60;        // inches above the floor a piece falls from
 
 // --- Easing curves: progress 0..1 in, 0..1 (roughly) out ----------------------------
@@ -223,6 +224,20 @@ export function glide(animator, group, from) {
       group.position.x = from.x + (to.x - from.x) * e;
       group.position.z = from.z + (to.z - from.z) * e;
     },
+  });
+}
+
+/**
+ * A door swinging open or shut: its hinge pivot turns to `toAngle` (features.js).
+ * @param {ReturnType<typeof createAnimator>} animator
+ * @param {{rotation: {y: number}}} pivot
+ * @param {number} toAngle - radians about the vertical axis
+ */
+export function swing(animator, pivot, toAngle) {
+  const from = pivot.rotation.y;
+  animator.add({
+    duration: SWING_MS,
+    apply: (p) => { pivot.rotation.y = from + (toAngle - from) * easeOutCubic(p); },
   });
 }
 

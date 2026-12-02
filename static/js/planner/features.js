@@ -6,6 +6,11 @@
  * holes are cut in walls (SPEC.md 8.3). Each one is positioned with
  * featureSpan() from shared/geometry.js, the same function the admin
  * builder's preview uses, so both agree on where a feature is.
+ *
+ * Doors open and close (2026-12-02): each door panel hangs on a "pivot",
+ * an empty group placed where the hinge is. Turning the pivot about its
+ * vertical axis swings the panel, just as a real door turns on its hinge.
+ * doors.js turns them when a door is clicked.
  */
 
 import * as THREE from "three";
@@ -16,6 +21,8 @@ const OUTLET_HEIGHT = 12;          // inches above the floor (SPEC.md 4.3)
 const DEFAULT_RADIATOR_HEIGHT = 24;
 const DEFAULT_RADIATOR_DEPTH = 6;
 const FRAME = 2;                   // inches of frame around doors and windows
+const DOOR_OPEN_ANGLE = -Math.PI / 2; // a quarter turn, swinging into the room (see makeDoor)
+const KNOB_HEIGHT = 36;            // inches above the floor
 
 const COLORS = {
   doorFrame: 0x5e3b1a,
@@ -27,6 +34,7 @@ const COLORS = {
   radiator: 0x9aa1ad,
   outlet: 0xfafafa,
   doorZone: 0xa51c30,
+  knob: 0xc9a227,
 };
 
 /**
@@ -34,21 +42,30 @@ const COLORS = {
  *
  * @param {{outline: number[][], features: object[]}} room
  * @param {Set<number>} [doorways] - walls whose doors are openings between
- *   rooms (room.js cuts them out of the wall), so no door panel is drawn
- * @returns {{onWall: THREE.Group[], onFloor: THREE.Group}}
+ *   rooms (room.js cuts them out of the wall): their doors get a panel with
+ *   no frame, hung in the opening and starting open, so the suite still
+ *   looks connected
+ * @returns {{onWall: THREE.Group[], onFloor: THREE.Group, doors: THREE.Group[]}}
  *   onWall[i] holds the panels mounted on wall i (hidden with the wall when
- *   it drops to a stub); onFloor holds radiators and door zones, which stay.
+ *   it drops to a stub); onFloor holds radiators and door zones, which stay;
+ *   doors are the door pivots, for doors.js to swing open and shut.
  */
 export function buildFeatures(room, doorways = new Set()) {
   const { outline, features } = room;
   const onWall = outline.map(() => new THREE.Group());
   const onFloor = new THREE.Group();
+  const doors = [];
 
   for (const feature of features) {
-    if (feature.kind === "door" && doorways.has(feature.wall)) {
-      continue;
+    let object;
+    if (feature.kind === "door") {
+      const doorway = doorways.has(feature.wall);
+      const door = makeDoor(feature.width, feature.height, { frame: !doorway, open: doorway });
+      object = door.group;
+      doors.push(door.pivot);
+    } else {
+      object = makeFeature(feature);
     }
-    const object = makeFeature(feature);
     placeOnWall(object, outline, feature);
     (feature.kind === "radiator" ? onFloor : onWall[feature.wall]).add(object);
   }
@@ -56,7 +73,40 @@ export function buildFeatures(room, doorways = new Set()) {
   for (const zone of zones({ rooms: [room] }).filter((z) => z.kind === "door")) {
     onFloor.add(makeZoneTint(zone.corners));
   }
-  return { onWall, onFloor };
+  return { onWall, onFloor, doors };
+}
+
+/**
+ * A door that opens: an optional frame, and a panel hung on a hinge pivot.
+ *
+ * In the feature's own space (x along the wall, y up, z into the room), the
+ * hinge is on the left as seen from inside the room (the -x side), where the
+ * door's offset is measured from; there is nowhere in the data to say which
+ * side a door is hung. The panel reaches from the hinge to the right (+x).
+ * Turning the pivot by DOOR_OPEN_ANGLE (-90°) sends +x to +z, so the door
+ * swings into the room, over its door zone (a width × width square).
+ *
+ * @param {number} width - the door's width, inches
+ * @param {number} height
+ * @param {{frame: boolean, open: boolean}} options - frame: false for a doorway
+ *   between rooms, where the wall is already cut away; open: start open
+ * @returns {{group: THREE.Group, pivot: THREE.Group}}
+ */
+function makeDoor(width, height, { frame, open }) {
+  const group = new THREE.Group();
+  const panelWidth = frame ? width - 2 * FRAME : width;
+  const panelHeight = frame ? height - FRAME : height;
+  if (frame) {
+    group.add(box(width, height, 0.8, COLORS.doorFrame));
+  }
+  const pivot = new THREE.Group();
+  pivot.position.x = -panelWidth / 2;
+  pivot.add(box(panelWidth, panelHeight, 1.4, COLORS.door, { x: panelWidth / 2 }));
+  pivot.add(box(2, 2, 1.5, COLORS.knob, { x: panelWidth - 3, y: KNOB_HEIGHT, z: 1.4 })); // the handle
+  pivot.rotation.y = open ? DOOR_OPEN_ANGLE : 0;
+  pivot.userData.door = { open, openAngle: DOOR_OPEN_ANGLE };
+  group.add(pivot);
+  return { group, pivot };
 }
 
 /**
@@ -84,11 +134,6 @@ function makeFeature(feature) {
   const group = new THREE.Group();
   const { width = 0, height = 0 } = feature;
   switch (feature.kind) {
-    case "door":
-      // A dark frame with the door panel just in front of it.
-      group.add(box(width, height, 0.8, COLORS.doorFrame));
-      group.add(box(width - 2 * FRAME, height - FRAME, 1.4, COLORS.door));
-      break;
     case "window": {
       const { sill } = feature;
       group.add(box(width, height, 0.8, COLORS.windowFrame, { y: sill }));

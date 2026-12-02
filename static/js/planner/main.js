@@ -13,6 +13,7 @@ import { attachInteraction } from "./interaction.js";
 import { createWallLabels } from "./labels.js";
 import { createAnimator, playIntro } from "./animate.js";
 import { furnish } from "./furnish.js";
+import { attachDoors } from "./doors.js";
 import { createItemTools } from "./itemTools.js";
 import { createLayout } from "./layout.js";
 import { createItemList, createPanel, createShoppingList } from "./panel.js";
@@ -121,6 +122,8 @@ async function start(canvas, config) {
   const skip = () => { if (animator.busy()) animator.finishAll(); };
   canvas.addEventListener("pointerdown", skip, { capture: true });
   window.addEventListener("keydown", skip, { capture: true });
+  // Click a door to open or close it, in every mode (doors.js).
+  attachDoors({ canvas, camera: view.camera, doors: room.doors, pickables: layout.pickables, animator });
   let tools = null; // Rotate / Delete over the selected item (not on share pages)
   if (config.mode === "view") {
     // Share page: look, don't touch (SPEC.md 8.1). No picking or dragging.

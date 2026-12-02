@@ -521,3 +521,14 @@ Grace's call: the room names on the floor and the name and size on the item card
 - **Room-name labels removed from the 3D view.** The Rooms picker in the panel still names every room.
 - **The item card is back to icons**: Rotate, Flip and Delete. One thing stays: when an action doesn't happen, the reason ("No room to turn it here…", the Shift hint for walls) shows under the icons until the next change. Otherwise a click on Rotate would appear to do nothing. Issues ("Blocks the door") still show as the orange tint, in the panel's item list, and through the screen-reader status line.
 - **Flip (180°) as its own button, and the F key**: turning by 90° changes the footprint, so it can be refused in a tight spot. A half turn keeps the same footprint, so it always fits where the item already is. It goes through `layout.rotate(entry, 180)`, so the same checks apply.
+
+## 2026-12-02 (Doors you can open and close)
+
+Grace's idea, for fun: real doors.
+
+- **Each door panel hangs on a hinge pivot** (an empty three.js group at the hinge). Turning the pivot swings the panel, so the swing is one rotation, animated with the planner's tween runner (`animate.swing`, 0.35 s; it jumps with reduce motion).
+- **Hinge on the left as seen from inside the room**, the corner a door's offset is measured from. The suite format has no hinge side, and adding one would be a contract change before the freeze. The swing stays inside the existing door zone either way.
+- **Doors between rooms are now drawn**: a panel with no frame hangs in the doorway. They start **open**, so suites look connected as before. Outside doors start closed.
+- **Visual only**: open or closed isn't saved and doesn't change the rules ("Blocks the door" already covers the swing area). Doors don't block dragging either.
+- **Clicks**: `doors.js` raycasts against the doors *and* the furniture, and only turns a door if it's the nearest thing under the pointer. Furniture in front keeps the click. Hidden doors (on a wall dropped to a stub) can't be clicked, because raycasting doesn't skip hidden objects by itself. A pointing-hand cursor shows over doors.
+- **Checked in headless Chrome** by sweeping the pointer and watching for that cursor: the single's door opens and closes, and a bedroom's doorway door in the two-bedroom suite closes.

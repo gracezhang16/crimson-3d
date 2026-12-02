@@ -30,7 +30,8 @@ const WALL_EDGE_COLOR = 0x9aa1ad;
  *   update: (camera: THREE.Camera, focus?: number | null, plan?: boolean) => void}}
  *   `walls` lists every room's walls; each has `mesh`, `length`, `top` (the
  *   3D point at the top centre of its inner face) and `isStub`. `roomBounds`
- *   has one box per room, for pointing the camera at a room. Call
+ *   has one box per room, for pointing the camera at a room. `doors` are
+ *   the door pivots (features.js), for doors.js to open and close. Call
  *   `update(camera, focus)` before each frame.
  */
 export function buildRoom(geometry) {
@@ -83,7 +84,11 @@ export function buildRoom(geometry) {
     });
   }
 
-  return { group, bounds, roomBounds, walls: rooms.flatMap((room) => room.wallParts), update };
+  return {
+    group, bounds, roomBounds, update,
+    walls: rooms.flatMap((room) => room.wallParts),
+    doors: rooms.flatMap((room) => room.features.doors),
+  };
 }
 
 /**
@@ -102,8 +107,8 @@ function buildOneRoom(room, ceiling, group, between) {
     ? makeInsideWall(outline, i, ceiling, between[i])
     : makeWall(outline, i, ceiling, between)));
   wallParts.forEach((part) => group.add(part.mesh));
-  // A door between rooms is an opening in the wall (with a threshold), so no
-  // door panel is drawn over it.
+  // A door between rooms is an opening in the wall (with a threshold); its
+  // panel hangs in the opening with no frame (features.js).
   const doorways = new Set(room.features
     .filter((feature) => feature.kind === "door" && between[feature.wall].inside)
     .map((feature) => feature.wall));

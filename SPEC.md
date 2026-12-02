@@ -536,6 +536,12 @@ A suite's rooms are drawn together in one plan. Every wall, between rooms or out
 - Good tier: a box at true size in the catalog colour, with a darker top edge, and the name drawn on a small canvas texture on top.
 - Better tier (optional): simple composite shapes (bed frame + mattress + pillow; desk top + legs) built from boxes. No external 3D model files.
 - Selected item: a crimson outline rectangle on the floor around its footprint. Item with an issue: orange tint.
+- *(Added 2026-12-02.)* **Doors open and close:**
+  - Clicking a door swings it 90° into its room over its door zone (`planner/doors.js`), and clicking again closes it. It jumps instead with `prefers-reduced-motion`.
+  - The hinge is on the door's left as seen from inside its room (the corner its offset is measured from), since the data has no hinge side.
+  - Doors between rooms get a panel in the doorway, starting open. Outside doors start closed.
+  - Doors hide with their wall when it drops to a stub. Furniture in front of a door takes the click.
+  - Purely visual: not saved, and no effect on the rules. Works on share pages too.
 
 ### 8.5 Interaction
 
