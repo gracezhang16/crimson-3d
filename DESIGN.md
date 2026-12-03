@@ -139,3 +139,32 @@ A smaller lesson came from our Canaday suite, whose windows drew almost on the f
 - A way to move furniture between rooms without the Shift key, for keyboard and phone users.
 - Real 3D furniture models and 360° photos.
 - A side-by-side layout comparison, and a public deployment with CSRF protection.
+
+## AI disclosure
+
+**Tools.** We used one AI tool: **Claude Code**, Anthropic's coding assistant, running in VS Code. We used it to write most of the code and its tests, to learn the parts CS50 didn't cover (three.js, raycasting, SVG, import maps, `fetch`), to debug, and to draft our documentation. Before it wrote any code, we set out the project in `SPEC.md` (data format, database schema, routes, milestones). We also wrote working rules for it in `CLAUDE.md`: plan before coding, explain anything not covered in CS50, ask us about any product decision rather than guess, and record non-obvious choices in `docs/decisions.md`. 56 of our 57 commits were made with Claude Code.
+
+**How we worked.** Claude Code built each milestone of the server, the 3D planner and the admin builder from the spec. For each one it proposed a plan first. We decided how the product should behave. When there was a choice, it described the alternatives and we picked one. We then tested each feature in the browser and asked for changes.
+
+**Three representative examples**
+
+1. **Switching from single rooms to suites (used, then modified).** We realised that Harvard assigns first-years to suites, and asked how to support several bedrooms and a common room. Claude Code offered three options:
+   - one connected floor plan for the whole suite
+   - showing rooms one at a time with a "Move to…" button (about half the work)
+   - waiting until after the deadline
+
+   We chose the connected floor plan. It changed the data format and rebuilt the planner and builder in four steps, using the test suite to check each one. We kept the result, but after seeing the first version, which had low walls between rooms, we asked for full-height walls and a "Rooms" picker instead.
+2. **Dragging rooms in the builder (rejected).** We asked to arrange a suite's rooms by dragging them around the 2D preview. Claude Code built it, with rooms snapping one wall-thickness apart. When we tried it, it was more awkward than typing positions with "Place east of / south of", so we had it reverted (commit `f9565d6`). We kept only a small bug fix found along the way.
+3. **Solid furniture (modified twice).** We asked that furniture stop passing through other furniture, and it built that: a dragged piece stopped against others and slid along them. In use, moving something across a crowded room meant steering around everything. From the alternatives it suggested, we chose a different behaviour: pieces pass over each other while being dragged (turning see-through) and slide to the nearest free spot when dropped. Later we asked for solid walls, and chose holding Shift to move furniture into another room over a "Move to room" button.
+
+**What is substantially AI-generated.** Most of the code was written by Claude Code to our specification and direction:
+- the Python server (`app.py`, `pages.py`, `api.py`, `admin.py`, `helpers.py`, `geometry.py`, `init_db.py`, `export_rooms.py`)
+- the JavaScript planner and builder
+- the templates, the CSS and the tests
+
+What is ours:
+- the idea and the proposal
+- the specification and the product decisions recorded in `docs/decisions.md`
+- measuring the rooms and entering them in the builder (such as our Canaday suite)
+- testing in the browser and reporting bugs
+- the video

@@ -18,16 +18,15 @@ We built a measured 3D model, not a set of 360° photos, because only a model le
 
 ## Video
 
-<!-- TODO: paste the video URL -->
-**Video:** VIDEO_URL_HERE
+**Video:** https://www.youtube.com/watch?v=ADMoGf0S_sE
 
 ## Requirements
 
-Crimson3D runs in **cs50.dev** (the CS50 Codespace) with no extra installation. On your own computer you need:
+Crimson3D needs only Python and `pip`, which **cs50.dev** (the CS50 Codespace) already has, so it runs there or on your own computer. You need:
 
 | What | Version / notes |
 | --- | --- |
-| Python 3 and `pip` | We tested with Python 3.14 locally and <!-- TODO: `python --version` in the Codespace --> PYTHON_VERSION_HERE in cs50.dev. |
+| Python 3 and `pip` | Python 3.9 or newer. We developed it with Python 3.14. |
 | Python packages | `cs50`, `Flask`, `Flask-Session`, `pytest`, all installed from `requirements.txt` (tested with Flask 3.1.3, Flask-Session 0.8.0, cs50 9.5.0). |
 | A web browser with WebGL | Any current Chrome, Safari, Firefox or Edge. Without WebGL the planner shows an error message in place of the 3D view. |
 | Node.js *(optional)* | Only needed to run the JavaScript tests (we used Node 24). The site itself does not need it. |
@@ -157,5 +156,5 @@ Log out, then log in with the admin account you made in Setup. Click **Admin** i
 ## Known limitations
 
 - Furniture turns in 90° steps only, and sizes are stored to the nearest inch.
-- <!-- TODO: remove this line once the furniture has been measured --> The Harvard-issued furniture sizes are placeholders until we finish measuring the real pieces.
+- The Harvard-issued furniture sizes are placeholders until we finish measuring the real pieces.
 - The 3D planner needs WebGL. The browsing pages work on a phone, but the planner is easiest to use on a laptop.
