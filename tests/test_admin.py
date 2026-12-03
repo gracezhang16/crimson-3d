@@ -58,13 +58,32 @@ def test_student_gets_403_on_every_admin_route(client, method, url):
     assert "Only admins" in response.get_data(as_text=True)
 
 
+def count_rows(table_and_filter):
+    """How many rows a table has, e.g. count_rows("dorms").
+
+    Tests compare against this, not a fixed number, because the clean test
+    database is built from seed/, which grows as we add measured suites.
+    The argument is always a fixed string written in this file, never user input.
+    """
+    return db.execute(f"SELECT COUNT(*) AS n FROM {table_and_filter}")[0]["n"]
+
+
+def layouts_using(slug):
+    """How many saved layouts include at least one of this furniture item."""
+    return db.execute(
+        "SELECT COUNT(DISTINCT layout_id) AS n FROM placements"
+        " WHERE furniture_id = (SELECT id FROM furniture WHERE slug = ?)", slug)[0]["n"]
+
+
 def test_admin_home_shows_counts(client):
     log_in(client, "admin")
     response = client.get("/admin")
     assert response.status_code == 200
     page = response.get_data(as_text=True)
     assert "Published suite types" in page
-    assert '<div class="fs-3 fw-semibold">3</div>' in page   # the three Demo Hall suite types
+    # Count from the database, not a fixed number, so adding suites to seed/ doesn't break this.
+    published = count_rows("suite_types WHERE status = 'published'")
+    assert f'<div class="fs-3 fw-semibold">{published}</div>' in page
     assert 'href="/admin/types"' in page
 
 
@@ -112,10 +131,10 @@ def test_builder_form_has_every_field_with_a_label(client):
 
 
 def test_builder_lists_dorms(client):
-    db.execute("INSERT INTO dorms (name) VALUES ('Canaday')")
+    db.execute("INSERT INTO dorms (name) VALUES ('Test Hall')")
     log_in(client, "admin")
     page = client.get("/admin/types/new").get_data(as_text=True)
-    assert ">Canaday</option>" in page and ">Demo Hall</option>" in page
+    assert ">Test Hall</option>" in page and ">Demo Hall</option>" in page
 
 
 # --- A2: dorms page (pulled forward from A7) ---------------------------------
@@ -129,12 +148,12 @@ def test_dorms_page_lists_dorms_with_counts(client):
 
 def test_add_dorm(client):
     log_in(client, "admin")
-    response = client.post("/admin/dorms", data={"name": "  Canaday ", "yard": "Old Yard", "description": ""})
+    response = client.post("/admin/dorms", data={"name": "  Test Hall ", "yard": "Old Yard", "description": ""})
     assert response.status_code == 302
     assert response.headers["Location"] == "/admin/dorms"
-    row = db.execute("SELECT name, yard, description FROM dorms WHERE name = 'Canaday'")[0]
-    assert row == {"name": "Canaday", "yard": "Old Yard", "description": None}
-    assert "Added Canaday." in client.get("/admin/dorms").get_data(as_text=True)
+    row = db.execute("SELECT name, yard, description FROM dorms WHERE name = 'Test Hall'")[0]
+    assert row == {"name": "Test Hall", "yard": "Old Yard", "description": None}
+    assert "Added Test Hall." in client.get("/admin/dorms").get_data(as_text=True)
 
 
 def test_add_duplicate_dorm(client):
@@ -152,10 +171,11 @@ def test_add_duplicate_dorm(client):
 ])
 def test_add_dorm_validates(client, data, message):
     log_in(client, "admin")
+    before = count_rows("dorms")
     response = client.post("/admin/dorms", data=data)
     assert response.status_code == 400
     assert message in response.get_data(as_text=True)
-    assert db.execute("SELECT COUNT(*) AS n FROM dorms")[0]["n"] == 1
+    assert count_rows("dorms") == before   # nothing was added
 
 
 def test_bad_dorm_keeps_what_was_typed(client):
@@ -225,13 +245,14 @@ def test_saved_draft_opens_in_the_planner_for_admins_only(client):
 
 def test_server_rejects_window_wider_than_wall_with_readable_message(client):
     room = with_room_changes(features=[{"kind": "window", "wall": 1, "offset": 0, "width": 80, "height": 50, "sill": 30}])
+    before = count_rows("suite_types")
     response = admin_client(client).post("/admin/types/new", data=builder_form(geometry=json.dumps(room)))
     assert response.status_code == 400
     page = response.get_data(as_text=True)
     assert "Window 1 is wider than wall B (80 in on a 60 in wall)." in page
     assert 'value="L-shaped single"' in page               # what was typed is kept
     assert "data-geometry=" in page and "&#34;window&#34;" in page   # and so is the shape
-    assert db.execute("SELECT COUNT(*) AS n FROM suite_types")[0]["n"] == 3   # nothing new was saved
+    assert count_rows("suite_types") == before   # nothing new was saved
 
 
 @pytest.mark.parametrize("changes, message", [
@@ -528,8 +549,9 @@ def test_catalog_lists_every_item_with_layout_counts(client):
     page = admin_client(client).get("/admin/furniture").get_data(as_text=True)
     for (name,) in [(row["name"],) for row in db.execute("SELECT name FROM furniture")]:
         assert f">{name}<" in page.replace("&#39;", "'")
-    # All three sample default layouts have a bed.
-    assert re.search(r"Bed, twin XL.*?<td class=\"text-end\">3</td>", page, re.S)
+    # Every seed default layout has a bed; the count comes from the database
+    # so it stays right as suites are added to seed/.
+    assert re.search(rf"Bed, twin XL.*?<td class=\"text-end\">{layouts_using('bed-twin-xl')}</td>", page, re.S)
 
 
 def test_changing_the_bed_changes_it_in_every_planner(client):
@@ -580,7 +602,7 @@ def test_new_item_appears_in_the_planner_catalog(client):
 def test_an_item_in_use_cannot_be_deleted(client):
     bed_id = db.execute("SELECT id FROM furniture WHERE slug = 'bed-twin-xl'")[0]["id"]
     response = admin_client(client).post(f"/admin/furniture/{bed_id}/delete", follow_redirects=True)
-    assert "3 layouts use it" in response.get_data(as_text=True)
+    assert f"{layouts_using('bed-twin-xl')} layouts use it" in response.get_data(as_text=True)
     assert db.execute("SELECT id FROM furniture WHERE id = ?", bed_id)
 
 

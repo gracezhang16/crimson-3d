@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crimson3D at Trader Joe's: video script</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("../static/vendor/fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Fraunces"; src: url("../static/vendor/fonts/fraunces-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Fraunces"; src: url("../static/vendor/fonts/fraunces-latin-wght-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; }
+
+  :root { --crimson: #a51c30; --soft: #fbeef0; --ink: #1d1a19; --muted: #6b6461; --rule: #e4dedc; --fill: #fff3b0; }
+  @page { size: letter; margin: 0.6in 0.6in 0.65in; }
+  * { box-sizing: border-box; }
+  body { font-family: "Inter", Helvetica, Arial, sans-serif; font-size: 9.5pt; line-height: 1.4; color: var(--ink); margin: 0; background: #fff; }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 600; line-height: 1.15; margin: 0; }
+  h1 { font-size: 26pt; }
+  h1 em { color: var(--crimson); }
+  h2 { font-size: 14pt; margin: 13pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5pt solid var(--crimson); }
+  h3 { font-size: 11pt; margin: 0 0 3pt; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 15pt; }
+  li { margin-bottom: 2.5pt; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 8pt; font-weight: 600; color: var(--crimson); margin-bottom: 4pt; }
+  .lede { font-size: 11pt; color: var(--muted); margin-top: 6pt; }
+  .fill { background: var(--fill); padding: 0 2pt; border-radius: 2pt; font-weight: 600; }
+  code, kbd { font-family: Menlo, Consolas, monospace; font-size: 8.6pt; background: #f3f0ef; padding: 0 2.5pt; border-radius: 2pt; }
+  kbd { border: .6pt solid #cfc8c5; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt 14pt; }
+  .box { border: .8pt solid var(--rule); border-radius: 5pt; padding: 6pt 9pt; break-inside: avoid; }
+  .box.soft { background: var(--soft); border-color: #f0d4d9; }
+
+  table { width: 100%; border-collapse: collapse; }
+  .plan td, .plan th { border-bottom: .6pt solid var(--rule); padding: 2.2pt 5pt; text-align: left; vertical-align: top; }
+  .plan th { font-size: 8pt; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+  .plan td.n { text-align: right; white-space: nowrap; }
+
+  .scene { break-inside: avoid; margin-top: 10pt; border: .8pt solid var(--rule); border-radius: 6pt; overflow: hidden; }
+  .scene-head { display: flex; align-items: baseline; gap: 8pt; background: var(--soft); padding: 5pt 10pt; border-bottom: .8pt solid #f0d4d9; }
+  .scene-head .time { font-family: Menlo, monospace; font-size: 9pt; font-weight: 700; color: var(--crimson); }
+  .scene-head h3 { margin: 0; font-size: 11.5pt; }
+  .scene-head .who { margin-left: auto; font-size: 8.5pt; color: var(--muted); }
+  .scene-body { display: grid; grid-template-columns: 38% 62%; }
+  .scene-body > div { padding: 7pt 10pt; }
+  .screen { border-right: .8pt solid var(--rule); font-size: 9pt; color: #3a3533; }
+  .screen ol { padding-left: 13pt; }
+  .label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; margin-bottom: 3pt; }
+  .say p { font-size: 10.5pt; line-height: 1.5; margin-bottom: 5pt; }
+  .say .sp { font-weight: 700; color: var(--crimson); font-size: 8.5pt; text-transform: uppercase; letter-spacing: .05em; margin-right: 3pt; }
+  .tip { font-size: 8.5pt; color: var(--muted); font-style: italic; margin-top: 3pt; }
+
+  .check li { list-style: none; position: relative; padding-left: 13pt; }
+  .check li::before { content: ""; position: absolute; left: 0; top: 2.5pt; width: 7pt; height: 7pt; border: .9pt solid var(--crimson); border-radius: 1.5pt; }
+  .check { padding-left: 0; }
+  .pb { break-before: page; }
+  .say .act { font-style: italic; color: var(--muted); font-size: 9.5pt; }
+  .say p.act { margin-bottom: 4pt; }
+</style>
+</head>
+<body>
+
+<div class="eyebrow">CS50 Final Project · Video script · 2 December 2026</div>
+<h1>Crimson<em>3D</em> goes to Trader Joe's</h1>
+<p class="lede">The idea: three first-years on a Trader Joe's run for their dorm room, with a cart that is clearly not going to fit. Comedy scenes in the store frame a screen-recorded demo. It runs about 2:45 at a natural pace. Fill in the <span class="fill">highlighted</span> parts before you record.</p>
+
+<h2>Running order</h2>
+<table class="plan">
+  <tr><th>Time</th><th>Scene</th><th>Where</th><th>Who speaks</th><th class="n">Words</th></tr>
+  <tr><td>0:00</td><td>1. Cold open: the cart</td><td>Store aisle</td><td>All three</td><td class="n">~35</td></tr>
+  <tr><td>0:15</td><td>2. Hello</td><td>Flower stand</td><td>All three</td><td class="n">~60</td></tr>
+  <tr><td>0:35</td><td>3. The problem</td><td>Store, then home page</td><td>Grace</td><td class="n">~40</td></tr>
+  <tr><td>0:50</td><td>4. Browse and facts page</td><td>Screen</td><td>Grace</td><td class="n">~30</td></tr>
+  <tr><td>1:02</td><td>5. The 3D planner</td><td>Screen</td><td>Claire</td><td class="n">~110</td></tr>
+  <tr><td>1:50</td><td>6. Save, share, shop</td><td>Sample-station bit, then screen</td><td>Grace, Claire</td><td class="n">~60</td></tr>
+  <tr><td>2:12</td><td>7. Building a suite</td><td>Screen</td><td>Hannah</td><td class="n">~55</td></tr>
+  <tr><td>2:35</td><td>8. Checkout: does it fit?</td><td>Outside the store</td><td>All three</td><td class="n">~40</td></tr>
+</table>
+<p class="tip">Running long? Cut the sample-station bit in scene 6 first; the voiceover works without it. The "ding" in the directions is a bell sound effect added in editing, a nod to the bells Trader Joe's rings at the registers.</p>
+
+<h2>Before you shoot</h2>
+<div class="grid">
+  <div class="box soft">
+    <h3>Ask the store first</h3>
+    <ul class="check">
+      <li>Ask the manager on duty before filming, and take no for an answer. Go at a quiet time (weekday morning, right after opening).</li>
+      <li>Film only yourselves. No other shoppers' or crew members' faces, and nothing at the registers.</li>
+      <li>Keep aisles clear. Buy what you use as props, or put it back where it was.</li>
+      <li><b>Plan B</b> if they say no: film scenes 1, 2 and 8 outside by the cart return, or in your dorm with Trader Joe's bags and the plant.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Props</h3>
+    <ul>
+      <li>A cart piled high: a tall potted plant (the star of the video), a bouquet of flowers, a case of sparkling water, too many snacks.</li>
+      <li>A laptop with Crimson3D open, for Claire to hold up.</li>
+      <li>Optional: Hawaiian shirts. Expect people to ask where the dumplings are.</li>
+      <li>Measure the plant (pot included) with a tape measure. You'll type its real size into "Will it fit?". The script assumes 24 × 24 × 72 in.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Set up a separate copy of the database</h3>
+    <p>The demo creates layouts and a test suite. Keep them out of the database you submit:</p>
+    <p><code>cp crimson3d.db /tmp/video.db</code><br><code>CRIMSON3D_DB=sqlite:////tmp/video.db flask run</code></p>
+    <p>Register <code>student@example.com</code> and make <code>admin@example.com</code> an admin in that copy. Never show a real email: the navbar displays it.</p>
+  </div>
+  <div class="box">
+    <h3>Screen recordings</h3>
+    <ul class="check">
+      <li>Student in a normal window, admin in a private window.</li>
+      <li>A layout already saved as the student, called "Dorm plan".</li>
+      <li>Full screen, 100–110% zoom, bookmarks bar hidden, notifications off.</li>
+      <li>Record each scene separately (QuickTime or Loom), and add the voiceover in editing.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================================================== SCRIPT -->
+<h2>Script</h2>
+
+<div class="scene">
+  <div class="scene-head"><span class="time">0:00–0:15</span><h3>1 · Cold open: the cart</h3><span class="who">In the store, all three</span></div>
+  <div class="scene-body">
+    <div class="screen">
+      <div class="label">On screen</div>
+      <ol>
+        <li>Grace pushes a cart round the end of an aisle, piled high. The plant towers over everything.</li>
+        <li>Hannah and Claire walk up and stop dead.</li>
+        <li>On "Somewhere is not a measurement": <b>ding</b>, cut to the title card: <b>Crimson3D</b>, "Plan your dorm room before you buy anything."</li>
+      </ol>
+    </div>
+    <div class="say">
+      <div class="label">Say</div>
+      <p><span class="sp">Hannah</span>Grace. Where is that going to go?</p>
+      <p><span class="sp">Grace</span><span class="act">(patting the plant)</span> Somewhere.</p>
+      <p><span class="sp">Claire</span><span class="act">(opening her laptop)</span> "Somewhere" is not a measurement.</p>
+    </div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><span class="time">0:15–0:35</span><h3>2 · Hello</h3><span class="who">At the flower stand, all three</span></div>
+  <div class="scene-body">
+    <div class="screen">
+      <div class="label">On screen</div>
+      <ol>
+        <li>The three of you in front of the flowers.</li>
+        <li>Caption under each person as they speak: name, year, dorm, concentration.</li>
+      </ol>
+    </div>
+    <div class="say">
+      <div class="label">Say</div>
+      <p><span class="sp">Hannah</span>I'm Hannah Wang, <span class="fill">year</span>, living in <span class="fill">dorm</span>, <span class="fill">concentration</span>. I have never left this store without flowers.</p>
+      <p><span class="sp">Grace</span>I'm Grace Zhang, <span class="fill">year</span>, <span class="fill">dorm</span>, <span class="fill">concentration</span>. I buy plants I can't fit.</p>
+      <p><span class="sp">Claire</span>And I'm Claire Yu, <span class="fill">year</span>, <span class="fill">dorm</span>, <span class="fill">concentration</span>. I'm the one who measures things.</p>
+      <p><span class="sp">All</span>And this is Crimson3D!</p>
+    </div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><span class="time">0:35–0:50</span><h3>3 · The problem</h3><span class="who">Grace, in the store, then voiceover</span></div>
+  <div class="scene-body">
+    <div class="screen">
+      <div class="label">On screen</div>
+      <ol>
+        <li>Grace to camera, next to the cart.</li>
+        <li>On "So we built": cut to the Crimson3D home page and scroll slowly to the dorm list.</li>
+      </ol>
+    </div>
+    <div class="say">
+      <div class="label">Say</div>
+      <p><span class="sp">Grace</span>Every August, first-years buy things for a room they've never seen, and then find out it doesn't fit. So we built Crimson3D: a to-scale 3D model of your actual dorm suite, so you can plan your room, and your shopping, before you buy.</p>
+    </div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><span class="time">0:50–1:02</span><h3>4 · Browse and the facts page</h3><span class="who">Grace, voiceover</span></div>
+  <div class="scene-body">
+    <div class="screen">
+      <div class="label">On screen</div>
+      <ol>
+        <li>Click the <b>Canaday</b> card, then <b>Four-bedroom suite</b>.</li>
+        <li>Pause on the room sizes, then the "measured by" line.</li>
+      </ol>
+    </div>
+    <div class="say">
+      <div class="label">Say</div>
+      <p><span class="sp">Grace</span>Pick your dorm and suite to see every room's size, the ceiling height, the bathroom, and who measured it. We measured this Canaday suite ourselves.</p>
+    </div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><span class="time">1:02–1:50</span><h3>5 · The 3D planner</h3><span class="who">Claire, voiceover</span></div>
+  <div class="scene-body">
+    <div class="screen">
+      <div class="label">On screen</div>
+      <ol>
+        <li>Click <b>Open in 3D</b>. Let the walls rise and the furniture drop in.</li>
+        <li>Orbit: the near walls drop to stubs.</li>
+        <li>Drag a desk until it snaps to a wall. Drag it at the common-room wall: it stops. Again with <kbd>Shift</kbd>: it goes through.</li>
+        <li>Press <kbd>R</kbd>, then <kbd>F</kbd>.</li>
+        <li>From <b>Things to buy</b>, add a <b>Mini fridge</b>.</li>
+        <li><b>Will it fit?</b> type <i>Grace's plant</i>, 24 × 24 × 72. Add it and drag it in front of the door: it turns <b>orange</b>.</li>
+        <li>Drag it into a corner, then click <b>Floor plan</b>.</li>
+      </ol>
+    </div>
+    <div class="say">
+      <div class="label">Say</div>
+      <p><span class="sp">Claire</span>Open it in 3D, and the suite is built from those measurements, with the furniture Harvard gives you, all to scale.</p>
+      <p>Turn the view, and the walls in front drop away. Drag the desk and it snaps to the wall. Walls are solid, so hold Shift to carry it into the common room. R rotates, F flips.</p>
+      <p>Add a mini fridge, for the snacks. And for anything else, type its size into "Will it fit?". Like, say… a six-foot plant.</p>
+      <p>If it blocks a door, it turns orange and tells you why. <span class="act">(beat)</span> It does fit in the corner. Grace is very relieved.</p>
+    </div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><span class="time">1:50–2:12</span><h3>6 · Save, share, shop</h3><span class="who">Claire in the store, then Grace, voiceover</span></div>
+  <div class="scene-body">
+    <div class="screen">
+      <div class="label">On screen</div>
+      <ol>
+        <li><i>Store:</i> Claire stands by an empty spot (not the real sample counter), holding the laptop out like a tray of samples.</li>
+        <li><b>Ding.</b> Screen: click <b>Save</b>, then <b>My layouts</b> → <b>Share a read-only link</b> → <b>Copy</b>. Paste it into the private window.</li>
+        <li><b>Shopping list</b> next to "Dorm plan". Show the printable page.</li>
+      </ol>
+    </div>
+    <div class="say">
+      <div class="label">Say</div>
+      <p><span class="sp">Claire</span><span class="act">(to camera, very sincere)</span> Would you like to try a sample… of our share link?</p>
+      <p><span class="sp">Grace</span>Make an account, and you can save as many layouts as you like, and send a read-only link to your roommates, or your parents. And the shopping list collects everything you've added to buy, ready to print. It's even shorter than our Trader Joe's list.</p>
+    </div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><span class="time">2:12–2:35</span><h3>7 · Building a suite</h3><span class="who">Hannah, voiceover</span></div>
+  <div class="scene-body">
+    <div class="screen">
+      <div class="label">On screen</div>
+      <ol>
+        <li>Admin window: <b>Admin → Suite types → New suite type</b>. Type a width and length; the preview resizes.</li>
+        <li>Add a window wider than its wall: the row turns red with the reason. Fix it.</li>
+        <li><b>+ Add room</b>, <b>Preview in 3D</b>, <b>Publish</b>.</li>
+        <li><b>Suites</b>: <b>Add a suite</b>, <b>Assign a student</b> (<code>student@example.com</code>). The student window reloads: <b>My suite</b> appears.</li>
+      </ol>
+    </div>
+    <div class="say">
+      <div class="label">Say</div>
+      <p><span class="sp">Hannah</span>Harvard has almost as many kinds of rooms as Trader Joe's has kinds of hummus, so adding one takes no code. An admin types in the measurements and the preview updates live. Anything impossible turns red. Then publish, and assign students, so "My suite" takes them straight to their room.</p>
+    </div>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="scene-head"><span class="time">2:35–2:55</span><h3>8 · Checkout: does it fit?</h3><span class="who">Outside the store, all three</span></div>
+  <div class="scene-body">
+    <div class="screen">
+      <div class="label">On screen</div>
+      <ol>
+        <li>Walking out with paper bags. Grace carries the plant, which blocks her whole face.</li>
+        <li>End card (3 s): <b>Crimson3D</b>, your three names, "CS50 Fall 2026". Small print: "An unofficial student project. Not affiliated with Harvard University or Trader Joe's."</li>
+      </ol>
+    </div>
+    <div class="say">
+      <div class="label">Say</div>
+      <p><span class="sp">Grace</span><span class="act">(from behind the plant)</span> See? It fits.</p>
+      <p><span class="sp">Claire</span>In the room. Not in the car.</p>
+      <p><span class="sp">Hannah</span><span class="act">(to camera)</span> Plan before you shop. This was Crimson3D!</p>
+      <p><span class="sp">All</span>Thanks for watching! <span class="act">(ding)</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================== AFTER -->
+<div style="break-inside: avoid">
+<h2>After you record</h2>
+<div class="grid">
+  <div class="box">
+    <h3>Check the cut</h3>
+    <ul class="check">
+      <li>3:00 or less in total (aim for 2:45–2:55).</li>
+      <li>Title, all three names, years, dorms and concentrations are on screen.</li>
+      <li>No other shoppers, store crew or real email addresses are recognisable.</li>
+      <li>Voices are clear over the store noise. Re-record lines as voiceover if needed.</li>
+      <li>The disclaimer is on the end card.</li>
+    </ul>
+  </div>
+  <div class="box soft">
+    <h3>Upload and link it</h3>
+    <ol>
+      <li>Upload to YouTube as <b>Unlisted</b> (or Public): "Crimson3D, CS50 Final Project".</li>
+      <li>Check YouTube's automatic captions and fix mistakes.</li>
+      <li>Open the link in a private window to make sure it plays.</li>
+      <li>In <code>README.md</code>, replace <code>VIDEO_URL_HERE</code> with the link.</li>
+    </ol>
+  </div>
+</div>
+</div>
+
+</body>
+</html>
