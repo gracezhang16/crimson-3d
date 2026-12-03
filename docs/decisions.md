@@ -27,8 +27,6 @@ Format: date, what, why, alternatives considered.
 
 ## 2026-11-24 (S2)
 
-Product choices confirmed by Grace before building:
-
 - **Passwords need at least 8 characters** (CS50 Finance has no minimum). Checked on the server; the form's `minlength="8"` is only a convenience.
 - **Registering logs you in straight away**, as in CS50 Finance.
 - **`create_admin.py` with an already-registered email promotes that account** and keeps its password, so you can register on the site and then make yourself an admin. A new email is asked for a password twice with `getpass` (never shown, never in shell history).
@@ -45,8 +43,6 @@ Technical choices:
 - **No CSRF tokens on forms** (same as CS50 Finance). `SESSION_COOKIE_SAMESITE = "Lax"` stops other sites from submitting our forms with the user's cookie. Adding Flask-WTF would be a new dependency.
 
 ## 2026-11-24 (S3)
-
-Product choices confirmed by Grace before building:
 
 - **Admins see draft room types on dorm pages and in search, with a "Draft" badge**, and a banner on the draft's facts page. Visitors and students get the same 404 for a draft as for a missing room type, so they can't tell drafts exist.
 - **The accuracy note leaves out "on {date}" when no date was recorded** (the sample rooms have none), instead of printing "on None".
@@ -73,8 +69,6 @@ Technical choices:
 
 ## 2026-11-24 (S5)
 
-Product choices confirmed by Grace before building:
-
 - **A student may have several layouts with the same name for the same room.** Layouts are told apart by id, and "Save as new" doesn't have to invent a unique name. Alternative: reject duplicates with a message.
 - **If a room type goes back to draft, its students' layouts are kept but unreachable** (404, like the room itself) until it is published again. The planner couldn't draw the room anyway, since `/api/types/<id>` also returns 404.
 
@@ -94,8 +88,6 @@ Technical choices:
 
 ## 2026-11-24 (S6)
 
-Product choices confirmed by Grace before building:
-
 - **Rename and Delete on My layouts call the S5 API from JavaScript** (`static/js/layouts.js`), instead of HTML forms posting to new `POST /layouts/<id>/rename` and `/delete` routes. That reuses the API's validation and ownership checks and adds no routes beyond SPEC.md 7.1. The cost: those two buttons need JavaScript.
 - **No Share buttons until S7**, when share links exist.
 - **My layouts hides layouts whose room type went back to draft**, consistent with the API (S5). Alternative: show them greyed out.
@@ -109,7 +101,7 @@ Technical choices:
 - **layouts.js builds messages with `textContent`, never `innerHTML`**, so a layout named `<script>` is shown as text, not run.
 - **The rename form's flex layout sits on an inner `<div>`**: Bootstrap's `.d-flex` uses `display: flex !important`, which would override the `hidden` attribute on the form itself.
 
-## 2026-11-24 (A1, built for Hannah with the team's agreement)
+## 2026-11-24
 
 - **The admin guard test reads Flask's route table** (`app.url_map`) instead of listing URLs by hand, and tries every `/admin` route with every method as a visitor and as a student (both must get 403). A route added later without `@admin_required` fails the tests automatically; this was checked by temporarily removing the decorator from `/admin/types`. A separate test makes sure the route list isn't empty, so the guard tests can't pass by testing nothing.
 - **The admin home route is `""`, not `"/"`**, so the page is at `/admin` (SPEC.md 7.3) rather than `/admin/`.
@@ -118,9 +110,7 @@ Technical choices:
 - **"Last updated" on the room types list is labelled UTC** (it's SQLite's `CURRENT_TIMESTAMP`).
 - **Navbar "Admin" link for admins only** (`layout.html`, shared).
 
-## 2026-11-24 (A2, built for Hannah with the team's agreement)
-
-Product choices confirmed by Grace:
+## 2026-11-24
 
 - **Any-shape rooms are in the builder from A2, not A8.** Some rooms aren't rectangular, and building both modes now avoids rewriting the form later. This moves part of a Better-tier milestone (A8) into the Good tier, against the CLAUDE.md "Good first" rule, by the team's choice. The planner and the room format already handled any polygon.
 - **Custom shapes are entered by "walking the walls"**: start at a corner, go clockwise (room on your right), and give each wall's direction (N/E/S/W) and tape-measured length. It matches how rooms are measured. Walls are at right angles only; angled walls (e.g. bay windows) would need the coordinate or click-to-draw approach of A8. Alternatives considered: a table of corner coordinates; click-to-draw on a grid (A8).
@@ -140,7 +130,7 @@ Technical choices:
 - **The inactive shape's fieldset is `disabled` as well as hidden**, so its fields are neither validated nor submitted.
 - **Dorm fields: name 1–60 characters (unique), yard up to 60, description up to 500**; the spec gives no limits.
 
-## 2026-11-24 (A3, built for Hannah with the team's agreement)
+## 2026-11-24
 
 - **Feature validation now exists in JavaScript too** (`builder/state.js: featureProblems`), mirroring `geometry.py`'s `_validate_features` message for message, because A3 needs inline errors as you type. This contradicts the `geometry.js` header note that "validation lives only in Python". The server remains the gatekeeper and checks again on save (A4). The JS copy lives in the builder, not in the shared contract file.
 - **One fixture file keeps the two copies identical**: `tests/fixtures/feature_cases.json` lists 19 cases with their exact expected messages. `tests/test_geometry.py` checks `validate_room` against it and `tests/builder.test.mjs` checks `featureProblems`. A wording change on one side fails the other side's tests.
@@ -163,7 +153,7 @@ Technical choices:
 - **The camera stops 0.05 rad above the horizon** (`maxPolarAngle`), so it can't look up from under the floor.
 - **Checked in headless Chrome** (screenshots at 1280 px and phone width). Headless Chrome won't make its window narrower than about 500 px, so the exact phone fit still needs a real browser's device mode.
 
-## 2026-11-24 (P2, built for Claire with the team's agreement)
+## 2026-11-24
 
 - **P2 loads the room from `/api/types/<id>`, not the static seed file** SPEC.md 10 mentions. Flask doesn't serve `seed/`, and the API (S4) already existed. Furniture from the same response is used from P4.
 - **SPEC.md 8.3 wording, to fix:** it says a wall becomes a stub when "its inward normal points toward the camera". The wall that hides the room is the one with the camera on its *outer* side, i.e. its inward normal points *away* from the camera. We implemented the intended behaviour (`roomMath.cameraOutsideWall`, tested from four viewpoints including an L-shape). The team should correct the spec sentence; it wasn't edited here.
@@ -176,7 +166,7 @@ Technical choices:
 - **The camera now orbits the centre of the room's box (half the ceiling height), not the floor.** Aiming at the floor cut off the top of the walls; panning keeps that height.
 - **`scene.js` gained `addFrameCallback(fn)`** so modules can update things that depend on the camera (stubs, labels) right before each frame.
 
-## 2026-11-24 (P3, built for Claire with the team's agreement)
+## 2026-11-24
 
 - **Zones live in `rules.js` from P3** (`zones(geometry)`: corners plus bounding box plus issue text) even though the rest of `rules.js` is P7. P3 draws door zones, and P7 checks furniture against the same zones, so there is one definition. Each zone is a rectangle against the wall, as wide as the feature: door = width deep, closet = 24 in, radiator = its depth (default 6 in), per SPEC.md 4.3.
 - **Features are placed with `featureSpan()` from `shared/geometry.js`**, the same function the builder preview uses (A3), so "offset from the left corner as seen from inside" is computed in exactly one place.
@@ -190,9 +180,7 @@ Technical choices:
 
 - **`planner` and `admin` were merged into one shared branch, `dev`**, before A4, because A4's "done when" (a room built in the form opens in the planner) needs both tracks. Work continues on `dev`, one commit per milestone, so each teammate can still review their own commits. The merge was clean (the `.gitattributes` union driver handled `decisions.md`).
 
-## 2026-11-24 (A4, built for Hannah with the team's agreement)
-
-Product choices confirmed by Grace:
+## 2026-11-24
 
 - **Editing a published room type keeps it published**; changes go live on save, and the edit page warns about that. Alternative: every edit sends it back to draft.
 - **After saving, the admin stays on the edit page** with a "Saved draft" / "Saved changes" message. Alternative: go back to the room types list.
@@ -208,7 +196,7 @@ Technical choices:
 - **Preview in 3D opens `/plan/<id>` in a new tab**, which admins can see for drafts.
 - **A radiator's height placeholder says 24** (the default height), not a door's 80.
 
-## 2026-11-24 (P4, built for Claire with the team's agreement)
+## 2026-11-24
 
 - **The room type and the furniture catalog load together** (`Promise.all`), so the planner waits for one round trip, not two. The catalog is kept as a `Map` by id.
 - **Item sizes come from `rules.itemDimensions()`**: the catalog for catalog items, the placement itself for custom "will it fit" items (grey, no clearance). It's pure, in `rules.js`, because P7's collision rules need the same sizes. `footprint()` (SPEC.md 4.5 rule 1) and `footprintBox()` are there too, tested at all four rotations.
@@ -217,9 +205,7 @@ Technical choices:
 - **Labels are canvas textures laid on top of each box, along its longer side, with the text shrunk to fit.** They turn with their item but get an extra half turn when they'd otherwise read upside down from the usual south-east view (the double's wardrobes face north). They use a basic material, so lighting doesn't dim them, and don't write depth, so their transparent parts can't hide anything.
 - **A placement whose catalog item no longer exists is skipped with a console warning.** The server checks ids on save, so this only happens if an admin deletes a catalog item later.
 
-## 2026-11-24 (A5, built for Hannah with the team's agreement)
-
-Product choices confirmed by Grace:
+## 2026-11-24
 
 - **Assigning a student who already has a room moves them**, and the message says where from ("moved from Demo Hall C-3"). The schema allows one room per student (`assignments.user_id` is the primary key). Alternative: refuse until they're unassigned.
 - **A room holds at most its room type's capacity**: a third student in a double is refused with "Demo Hall B-21 is full (capacity 2)". Alternative: allow it with a warning.
@@ -232,9 +218,7 @@ Technical choices:
 - **The rooms page reports outcomes with flash messages and redirects after every POST** (add, assign, unassign), so reloading never repeats an action. Emails are trimmed and lower-cased with `normalize_email`, as at registration.
 - **Room numbers are 1–20 characters, unique per dorm** (`UNIQUE (dorm_id, number)`).
 
-## 2026-11-24 (P5, built for Claire with the team's agreement)
-
-Product choice confirmed by Grace:
+## 2026-11-24
 
 - **Arrow keys move items relative to the camera**: ↑ moves along whichever wall direction points most "away" on screen (`roomMath.arrowDirection`, tested from four viewpoints). Alternative: fixed directions (↑ = north), which feel backwards when looking from the north.
 
@@ -252,9 +236,7 @@ Technical choices:
 - **The tab icon is an inline SVG in `layout.html`** (shared), so browsers stop requesting `/favicon.ico`, whose 404 showed as a console error.
 - **Interaction was tested end to end with real mouse and keyboard events**, using a scratch script that drives headless Chrome over the DevTools protocol with Node's built-in WebSocket (not part of the project, no new dependency): find the bed by clicking, drag it, R, Shift + arrows, add a mini fridge, Delete, Escape, then check the panel and the console.
 
-## 2026-11-24 (P6, built for Claire with the team's agreement)
-
-Product choices confirmed by Grace:
+## 2026-11-24
 
 - **"Save as new" uses the name box, adding " (copy)" if the name wasn't changed**, so the two don't look identical in the list (`saving.nameForCopy`, tested). Alternative: a pop-up asking for a name.
 - **Logged-out visitors get no "Leave site?" warning.** They can't save, and the warning would also fire on clicking "Log in". The panel says "Log in to save this layout". Keeping their changes across login (in browser storage) is a possible later improvement.
@@ -268,7 +250,7 @@ Technical choices:
 - **Placements are sent in the SPEC.md 4.4 shape** (`placementForSaving`): catalog items send id, centre and rotation; custom items also send label and size; positions are whole inches.
 - **Tested end to end in headless Chrome with real input**: register, drag the bed, Save (URL changes, database has the new position), reload (bed comes back), rename, Save as new, then a change plus navigation triggers the browser's leave warning.
 
-## 2026-11-24 (A6, built for Hannah with the team's agreement)
+## 2026-11-24
 
 - **The default-layout page reuses the planner** (`plan.html` with `data-mode="admin-default"`). The panel shows "Save default layout" and "Visitors see this arrangement first" instead of the student's name box and saved-layout list. It works for drafts, so a room can be furnished before it's published.
 - **`PUT /admin/api/types/<id>/default-layout` validates with `geometry.validate_placements`** (as noted when S5 added it) and replaces the placements in a transaction. If the room has no default layout yet, one is created; the code looks up the existing `user_id IS NULL AND is_default = 1` row first, so there is never more than one per room type (SPEC.md 5; tested by saving twice).
@@ -276,7 +258,7 @@ Technical choices:
 - **The endpoint uses `@admin_required` like every admin route** (SPEC.md 7.3), so a student's request gets the HTML 403 page rather than JSON. The planner's `apiFetch` still shows a readable message ("Something went wrong (error 403)"), and only admins reach this page anyway.
 - **Tested end to end in headless Chrome**: an admin drags the bed on the default-layout page and saves; logged out, `/api/types/<id>` and the planner show the new position.
 
-## 2026-11-24 (P7, built for Claire with the team's agreement)
+## 2026-11-24
 
 - **"Too big for this room" means the item doesn't fit inside the room's bounding box turned either way**, so no amount of moving or turning helps. An item that would fit if turned gets "Outside the room" instead. The spec names the issue but doesn't define it.
 - **`rules.evaluate(geometry, entries)` gives each item at most one issue in SPEC.md's order** (too big, outside, door, closet, radiator, overlap), as rule 8 asks. Both items in an overlap get an issue naming the other ("Overlaps the bed, twin XL"); only the first letter of the name is lower-cased, so "XL" stays.
@@ -288,7 +270,7 @@ Technical choices:
 - **A node test runs both sample rooms' default layouts through `evaluate`** and expects no issues, so a seed edit that creates a clash fails the tests.
 - **Wall snapping (rule 7) was already done in P5.**
 
-## 2026-11-24 (Visual redesign, asked for by Grace)
+## 2026-11-24 Visual Redesign
 
 - **Look: near-black and crimson** (chosen over a crimson banner or an all-crimson background, which is tiring to read and clashes with the orange issue tints). Bootstrap runs in its built-in dark mode (`data-bs-theme="dark"` on `<html>`) and `style.css` overrides its colour variables, so forms, tables, cards, lists and alerts follow without per-component CSS.
 - **Contrast rule:** deep crimson `#a51c30` is only for fills, borders and buttons (white text on it is about 7:1). As text on the dark page it's too dark (about 2.6:1), so links and crimson text use `--crimson-bright` `#e2566b` (about 5:1). Muted text is `#a8a09c` (about 7:1).
@@ -298,7 +280,7 @@ Technical choices:
 - **Home page**: a large serif headline, a big search box and dorm cards, plus a decorative isometric room drawing (inline SVG, `aria-hidden`, hidden below 992 px). The eyebrow says "For incoming first-years", not anything that could read as official.
 - **The current page is marked in the navbar** (underline plus `aria-current="page"`), using `request.endpoint` in `layout.html`.
 
-## 2026-11-24 (White theme and furniture shapes, asked for by Grace)
+## 2026-11-24 Back to white theme
 
 - **Back to a white page, keeping the redesign's character**: same fonts (Fraunces, Inter), crimson accents, cube mark, home hero and cards, now on white, framed by a black navbar and footer with crimson rules. This replaces the near-black look above. On white the main crimson `#a51c30` reads well as text (about 7:1), so it's used for links too; the black navbar uses a brighter crimson for its accents. Only the navbar keeps `data-bs-theme="dark"`, so Bootstrap draws its menu button light-on-black. The planner background, wall labels, status pill and builder preview went back to light colours.
 - **Catalog furniture is drawn as what it is** (`static/js/planner/shapes.js`, SPEC.md 8.4's composite-shapes option, built from boxes and cylinders, no model files): a bed on legs (up to its clearance, so the space for under-bed storage is visible) with frame, mattress, pillow, crimson throw and headboard; a desk with a drawer pedestal; a desk chair on a spoked base; a dresser with five drawers and knobs; a bookcase with shelves and books; a wardrobe with doors; a floor lamp with a glowing shade; a rug, mini fridge, futon and storage bin. Shapes are chosen by catalog `slug` (now part of `rules.itemDimensions`); anything without a shape (custom items, new catalog entries) stays a box.
@@ -344,8 +326,6 @@ Technical choices:
 - **The sticky preview now sits below the sticky navbar** (and under it when they meet).
 
 ## 2026-11-24 (Suites, step U4: full-height walls, Rooms picker, SPEC, end to end)
-
-Product choice from Grace:
 
 - **Walls between rooms are full height again, and you turn the view to see different rooms** (U2's 8 in walls looked odd). Every wall, between rooms or outside, follows the dollhouse rule: it drops to a stub when the camera is on its outer side. Turning the view therefore opens up different rooms.
 
@@ -399,8 +379,6 @@ Technical choices:
 
 ## 2026-11-26 (A8: click-to-draw outlines)
 
-Product choice from Grace:
-
 - **Right angles only.** Every drawn wall runs north, south, east or west. Alternative: any angle (turrets, cut corners), which needs a new shape mode, a new edit path and checks that the 3D planner handles slanted walls: about twice the work before the freeze.
 
 Technical choices:
@@ -421,7 +399,7 @@ Technical choices:
 
 ## 2026-11-26 (Planner animations)
 
-Product choices from Grace: walls rise, then the furniture drops in. Added items pop in, deleted items shrink away, and share links play the opening too. (Alternatives offered: everything popping up in place, or sliding in through the door.)
+Product choices: walls rise, then the furniture drops in. Added items pop in, deleted items shrink away, and share links play the opening too. (Alternatives offered: everything popping up in place, or sliding in through the door.)
 
 Technical choices:
 
@@ -441,7 +419,7 @@ Technical choices:
 
 ## 2026-11-26 (Solid furniture)
 
-Product choice from Grace: furniture can't be dragged into other furniture any more (before, overlapping pieces passed through each other and were tinted orange).
+Product choice: furniture can't be dragged into other furniture any more (before, overlapping pieces passed through each other and were tinted orange).
 
 - **Stop and slide, not snap back**: a moved item stops at the first item in its way and keeps moving along it on the other axis (`rules.blockMove`), like pushing a box along a wall. Both axis orders are tried, and the one ending nearer the pointer wins, so a diagonal drag into a corner gets as close as it can. Each pointer move starts from where the item is, so it can't jump through a thin item however fast the pointer goes.
 - **Rules 3 and 4 still apply**: rugs never block, and a low item (a storage bin) still slides under a bed with enough clearance. These are the same exceptions `evaluate` uses (`mayOverlap`).
@@ -452,7 +430,7 @@ Product choice from Grace: furniture can't be dragged into other furniture any m
 
 ## 2026-11-26 (Rotate and Delete over the selected item)
 
-Product request from Grace: Rotate and Delete next to the furniture, so you don't have to go to the side panel.
+Product request: Rotate and Delete next to the furniture, so you don't have to go to the side panel.
 
 - **An HTML toolbar over the canvas, not 3D buttons**: like the wall labels, it's positioned each frame by projecting the point just above the item's top through the camera (`itemTools.js`). It stays crisp, uses ordinary `<button>`s (keyboard focus, `aria-label`s, tooltips with the shortcut keys), and follows the item while it's dragged, nudged or the view turns. It hides when the item is off screen or behind the camera.
 - **The same actions as the panel** (`layout.rotate`, `layout.remove`), so solid furniture ("No room to turn it here"), the delete animation and unsaved-changes tracking all behave the same. The panel buttons stay for anyone who prefers them.
@@ -467,7 +445,7 @@ Product request from Grace: Rotate and Delete next to the furniture, so you don'
 
 ## 2026-11-26 (Hallways, without dragging)
 
-Product choice from Grace: keep hallways, placed with the typed positions like other rooms (dragging stays reverted).
+Product choice: keep hallways, placed with the typed positions like other rooms (dragging stays reverted).
 
 - **Contract change: a third room kind, `hallway`** (SPEC.md 4.2). `geometry.ROOM_KINDS` and `builder/state.js ROOM_KINDS` were changed together, with the same message ("Room kind must be bedroom, common or hallway."). Existing suites are unaffected. Alternative: a common room named "Hallway", which needs no format change, but the facts page would count it as a common room.
 - **Hallways are otherwise ordinary rooms**: furniture may go in them, and the planner's walls, doorways and Rooms picker treat them like any room. "+ Add hallway" starts one at 4 × 15 ft, east of the current room.
@@ -475,7 +453,7 @@ Product choice from Grace: keep hallways, placed with the typed positions like o
 
 ## 2026-11-26 (Suites come with Harvard furniture)
 
-Product choices from Grace: every suite comes with the furniture Harvard supplies, for suite types with no default layout yet. Each student gets the full set, and the suite's capacity is split across its bedrooms.
+Product choices: every suite comes with the furniture Harvard supplies, for suite types with no default layout yet. Each student gets the full set, and the suite's capacity is split across its bedrooms.
 
 - **Done in the planner, not stored**: when a suite type's default layout is empty, `planner/furnish.js` builds one as the page loads. So suites that already exist are furnished too, with no database change. An admin's saved default always replaces it, and the admin can save the furnished one from the Default layout page as a starting point. Alternative: generate and store a default when a suite type is saved, which would need the placement logic in Python too. Side effect: an admin who deliberately saves an *empty* default still sees it furnished.
 - **Who gets what**: capacity is shared across bedrooms, extra students to the biggest bedroom (a double: 2 sets in one bedroom; 3 bedrooms for 4: 2 + 1 + 1). Common rooms and hallways get nothing, since we don't know what Harvard puts there. Each student gets the shopping list's "Harvard supplies" set: a bed, desk, desk chair, dresser, bookcase and floor lamp, plus a wardrobe where the bedroom has no closet.
@@ -484,7 +462,7 @@ Product choices from Grace: every suite comes with the furniture Harvard supplie
 
 ## 2026-11-26 (Dragging passes over furniture; it settles where it's free)
 
-Problem from Grace: with solid furniture, moving a piece across a crowded room meant steering it around everything else.
+Problem: with solid furniture, moving a piece across a crowded room meant steering it around everything else.
 
 Product choice: furniture is solid only where you let go (the usual planner-app behaviour). Alternatives offered: a "Move to room" button on the item toolbar, or holding a key to pass through.
 
@@ -495,7 +473,7 @@ Product choice: furniture is solid only where you let go (the usual planner-app 
 
 ## 2026-11-26 (Solid walls; Shift-drag to change rooms)
 
-Product choice from Grace: furniture can't be moved through walls, and holding Shift while dragging takes it into another room. Alternatives considered:
+Product choice: furniture can't be moved through walls, and holding Shift while dragging takes it into another room. Alternatives considered:
 - **Doorways only** (a piece changes rooms when its centre passes through a door opening). Dropped before it was finished.
 - **A "Move to room" button** on the item toolbar. Offered, not chosen.
 
@@ -507,7 +485,7 @@ Product choice from Grace: furniture can't be moved through walls, and holding S
 
 ## 2026-11-26 (The "Selected" panel section folded into the floating card)
 
-Grace asked whether the panel's "Selected" section was still useful now that Rotate and Delete float over the item. Its buttons were duplicates, but its name, size, issue and notes weren't shown anywhere else. So those moved onto the floating card, and the section was removed.
+The panel's "Selected" section was not really useful now that Rotate and Delete float over the item. Its buttons were duplicates, but its name, size, issue and notes weren't shown anywhere else. So those moved onto the floating card, and the section was removed.
 
 - **One card over the item**: name, size ("3′ 6″ × 2′ 0″, 2′ 6″ tall"), Rotate and Delete, then the issue in orange and any note in red. Everything about an item is where you're looking. On phones the panel sits below the 3D view, so the old section was usually off screen.
 - **The card's text is filled on layout changes, not every frame**. Each frame only moves it, clamped so the whole card stays inside the 3D view near its edges.
@@ -516,7 +494,7 @@ Grace asked whether the panel's "Selected" section was still useful now that Rot
 
 ## 2026-11-27 (Less clutter in the 3D view; Flip)
 
-Grace's call: the room names on the floor and the name and size on the item card complicated the view.
+Decision: the room names on the floor and the name and size on the item card complicated the view.
 
 - **Room-name labels removed from the 3D view.** The Rooms picker in the panel still names every room.
 - **The item card is back to icons**: Rotate, Flip and Delete. One thing stays: when an action doesn't happen, the reason ("No room to turn it here…", the Shift hint for walls) shows under the icons until the next change. Otherwise a click on Rotate would appear to do nothing. Issues ("Blocks the door") still show as the orange tint, in the panel's item list, and through the screen-reader status line.
@@ -524,7 +502,7 @@ Grace's call: the room names on the floor and the name and size on the item card
 
 ## 2026-12-02 (Doors you can open and close)
 
-Grace's idea, for fun: real doors.
+Idea, for fun: real doors.
 
 - **Each door panel hangs on a hinge pivot** (an empty three.js group at the hinge). Turning the pivot swings the panel, so the swing is one rotation, animated with the planner's tween runner (`animate.swing`, 0.35 s; it jumps with reduce motion).
 - **Hinge on the left as seen from inside the room**, the corner a door's offset is measured from. The suite format has no hinge side, and adding one would be a contract change before the freeze. The swing stays inside the existing door zone either way.
@@ -546,10 +524,16 @@ Grace's idea, for fun: real doors.
 
 ## 2026-12-02 (Windows on the floor: a data slip, and a clearer sill field)
 
-- **Cause**: the "Four-bedroom suite" in Grace's database had every window saved with `sill: 2`. The planner drew them correctly, 2 in off the floor. The builder's column just said "Sill", with no unit or example (only screen readers heard "inches"), so "2" was most likely meant as 2 ft. Fixed in the data at Grace's choice (sill 30 in, checked with `validate_suite`; the old database was backed up first).
+- **Cause**: the "Four-bedroom suite" in Grace's database had every window saved with `sill: 2`. The planner drew them correctly, 2 in off the floor. The builder's column just said "Sill", with no unit or example (only screen readers heard "inches"), so "2" was most likely meant as 2 ft. Fixed in the data (sill 30 in, checked with `validate_suite`; the old database was backed up first).
 - **Builder changes**:
   - The column now reads "Sill (in up)", and the features help text says what a sill is.
   - The sill box shows a placeholder of 30.
   - Choosing "Window" fills in sill 30 and height 54 if those boxes are empty.
   - A sill under 12 in shows an amber warning under the row.
 - **A warning, not an error**: low windows (or a window seat) can be real, so saving is still allowed. The check (`state.windowWarning`) is kept apart from `featureProblems`, which blocks saving and must match the server word for word (shared fixture). So the contract is unchanged. A real problem in the same row (shown in red) takes priority over the warning.
+
+## 2026-12-02 (Admin tests no longer assume seed/ holds only Demo Hall)
+
+- **What**: exporting the measured Canaday suite to `seed/` broke 10 tests in `tests/test_admin.py`. They hard-coded Demo Hall's numbers (1 dorm, 3 suite types, 3 layouts with a bed) and used "Canaday" as the name of a *new* dorm. They now compare against counts read from the test database (`count_rows`, `layouts_using`) or before/after counts, and use the invented name "Test Hall".
+- **Why**: the clean test database is built from the real `seed/`, which grows every time we export a measured suite. Tests should check the behaviour, not today's seed contents.
+- **Alternative**: a separate frozen seed folder for tests. Rejected for now: more files to keep in sync, and the real seed would then go untested.

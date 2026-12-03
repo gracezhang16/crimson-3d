@@ -1,0 +1,416 @@
+{
+  "dorm": "Canaday",
+  "name": "Four-bedroom suite",
+  "capacity": 5,
+  "bathroom": "hallway",
+  "status": "published",
+  "measured_by": "Grace Zhang",
+  "measured_on": "2026-11-26",
+  "notes": "common room and hallway have estimated measurements; features not yet added",
+  "geometry": {
+    "version": 2,
+    "units": "in",
+    "ceiling": 96,
+    "rooms": [
+      {
+        "name": "Bedroom A",
+        "kind": "bedroom",
+        "outline": [
+          [
+            0,
+            150
+          ],
+          [
+            91,
+            150
+          ],
+          [
+            91,
+            313
+          ],
+          [
+            0,
+            313
+          ]
+        ],
+        "features": [
+          {
+            "kind": "door",
+            "wall": 0,
+            "offset": 45,
+            "width": 34,
+            "height": 80
+          },
+          {
+            "kind": "window",
+            "wall": 2,
+            "offset": 10,
+            "width": 34,
+            "height": 40,
+            "sill": 30
+          }
+        ]
+      },
+      {
+        "name": "Bedroom B",
+        "kind": "bedroom",
+        "outline": [
+          [
+            96,
+            150
+          ],
+          [
+            187,
+            150
+          ],
+          [
+            187,
+            313
+          ],
+          [
+            96,
+            313
+          ]
+        ],
+        "features": [
+          {
+            "kind": "door",
+            "wall": 0,
+            "offset": 45,
+            "width": 34,
+            "height": 80
+          },
+          {
+            "kind": "window",
+            "wall": 2,
+            "offset": 10,
+            "width": 34,
+            "height": 40,
+            "sill": 30
+          }
+        ]
+      },
+      {
+        "name": "Bedroom C",
+        "kind": "bedroom",
+        "outline": [
+          [
+            192,
+            150
+          ],
+          [
+            283,
+            150
+          ],
+          [
+            283,
+            313
+          ],
+          [
+            192,
+            313
+          ]
+        ],
+        "features": [
+          {
+            "kind": "door",
+            "wall": 0,
+            "offset": 10,
+            "width": 34,
+            "height": 80
+          },
+          {
+            "kind": "window",
+            "wall": 2,
+            "offset": 45,
+            "width": 34,
+            "height": 40,
+            "sill": 30
+          }
+        ]
+      },
+      {
+        "name": "Bedroom D",
+        "kind": "bedroom",
+        "outline": [
+          [
+            288,
+            150
+          ],
+          [
+            379,
+            150
+          ],
+          [
+            379,
+            313
+          ],
+          [
+            288,
+            313
+          ]
+        ],
+        "features": [
+          {
+            "kind": "door",
+            "wall": 0,
+            "offset": 10,
+            "width": 34,
+            "height": 80
+          },
+          {
+            "kind": "window",
+            "wall": 2,
+            "offset": 45,
+            "width": 34,
+            "height": 40,
+            "sill": 30
+          }
+        ]
+      },
+      {
+        "name": "Common room",
+        "kind": "common",
+        "outline": [
+          [
+            192,
+            0
+          ],
+          [
+            379,
+            0
+          ],
+          [
+            379,
+            114
+          ],
+          [
+            192,
+            114
+          ]
+        ],
+        "features": [
+          {
+            "kind": "window",
+            "wall": 0,
+            "offset": 70,
+            "width": 90,
+            "height": 40,
+            "sill": 30
+          }
+        ]
+      },
+      {
+        "name": "Hallway",
+        "kind": "hallway",
+        "outline": [
+          [
+            0,
+            114
+          ],
+          [
+            379,
+            114
+          ],
+          [
+            379,
+            144
+          ],
+          [
+            0,
+            144
+          ]
+        ],
+        "features": []
+      }
+    ]
+  },
+  "default_layout": [
+    {
+      "slug": "bed-twin-xl",
+      "x": 20,
+      "y": 271,
+      "rotation": 180
+    },
+    {
+      "slug": "bed-twin-xl",
+      "x": 71,
+      "y": 271,
+      "rotation": 180
+    },
+    {
+      "slug": "wardrobe",
+      "x": 367,
+      "y": 93,
+      "rotation": 90
+    },
+    {
+      "slug": "wardrobe",
+      "x": 114,
+      "y": 162,
+      "rotation": 0
+    },
+    {
+      "slug": "dresser",
+      "x": 81,
+      "y": 214,
+      "rotation": 90
+    },
+    {
+      "slug": "dresser",
+      "x": 256,
+      "y": 10,
+      "rotation": 0
+    },
+    {
+      "slug": "desk",
+      "x": 367,
+      "y": 21,
+      "rotation": 90
+    },
+    {
+      "slug": "desk-chair",
+      "x": 346,
+      "y": 14,
+      "rotation": 270
+    },
+    {
+      "slug": "desk-chair",
+      "x": 207,
+      "y": 33,
+      "rotation": 180
+    },
+    {
+      "slug": "bed-twin-xl",
+      "x": 116,
+      "y": 271,
+      "rotation": 180
+    },
+    {
+      "slug": "wardrobe",
+      "x": 18,
+      "y": 162,
+      "rotation": 0
+    },
+    {
+      "slug": "dresser",
+      "x": 106,
+      "y": 214,
+      "rotation": 270
+    },
+    {
+      "slug": "desk",
+      "x": 175,
+      "y": 292,
+      "rotation": 90
+    },
+    {
+      "slug": "desk-chair",
+      "x": 154,
+      "y": 283,
+      "rotation": 270
+    },
+    {
+      "slug": "bookcase",
+      "x": 181,
+      "y": 256,
+      "rotation": 90
+    },
+    {
+      "slug": "floor-lamp",
+      "x": 181,
+      "y": 235,
+      "rotation": 0
+    },
+    {
+      "slug": "bed-twin-xl",
+      "x": 263,
+      "y": 271,
+      "rotation": 180
+    },
+    {
+      "slug": "wardrobe",
+      "x": 265,
+      "y": 162,
+      "rotation": 0
+    },
+    {
+      "slug": "dresser",
+      "x": 273,
+      "y": 214,
+      "rotation": 90
+    },
+    {
+      "slug": "desk",
+      "x": 204,
+      "y": 292,
+      "rotation": 90
+    },
+    {
+      "slug": "desk-chair",
+      "x": 226,
+      "y": 288,
+      "rotation": 90
+    },
+    {
+      "slug": "bookcase",
+      "x": 198,
+      "y": 244,
+      "rotation": 270
+    },
+    {
+      "slug": "floor-lamp",
+      "x": 198,
+      "y": 215,
+      "rotation": 0
+    },
+    {
+      "slug": "bed-twin-xl",
+      "x": 359,
+      "y": 271,
+      "rotation": 180
+    },
+    {
+      "slug": "wardrobe",
+      "x": 361,
+      "y": 162,
+      "rotation": 0
+    },
+    {
+      "slug": "dresser",
+      "x": 369,
+      "y": 213,
+      "rotation": 90
+    },
+    {
+      "slug": "desk",
+      "x": 300,
+      "y": 292,
+      "rotation": 270
+    },
+    {
+      "slug": "desk-chair",
+      "x": 323,
+      "y": 304,
+      "rotation": 90
+    },
+    {
+      "slug": "bookcase",
+      "x": 294,
+      "y": 256,
+      "rotation": 270
+    },
+    {
+      "slug": "floor-lamp",
+      "x": 294,
+      "y": 207,
+      "rotation": 0
+    },
+    {
+      "slug": "desk",
+      "x": 213,
+      "y": 12,
+      "rotation": 0
+    }
+  ]
+}
