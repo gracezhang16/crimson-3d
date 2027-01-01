@@ -25,15 +25,15 @@ an unchanged database changes nothing (tests/test_seed.py checks this).
 """
 
 import json
-import os
 import re
 from pathlib import Path
 
 from cs50 import SQL
 
+from config import database_url
+
 ROOT = Path(__file__).parent
 SEED_DIR = ROOT / "seed"
-DEFAULT_URL = "sqlite:///crimson3d.db"
 
 FURNITURE_FIELDS = ("slug", "name", "category", "width", "depth", "height", "clearance", "color", "note")
 
@@ -194,4 +194,4 @@ def print_report(report):
 
 
 if __name__ == "__main__":
-    print_report(export_seed(SQL(os.environ.get("CRIMSON3D_DB", DEFAULT_URL))))
+    print_report(export_seed(SQL(database_url())))

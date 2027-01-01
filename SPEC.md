@@ -502,7 +502,8 @@ db = SQL(os.environ.get("CRIMSON3D_DB", "sqlite:///crimson3d.db"))
 | GET | `/layouts/<int:layout_id>/shopping-list` | owner | Non-Harvard items in the layout with dimensions and checkboxes |
 | GET | `/share/<token>` | anyone with link | Read-only planner (camera moves, furniture does not) |
 | GET, POST | `/register`, `/login` | anyone | As in CS50 Finance; email + password + confirmation |
-| GET | `/logout` | anyone | Clears session |
+| POST | `/logout` | anyone | Clears session *(POST since 2027-01-01, so another site can't trigger it)* |
+| POST | `/demo-login` | anyone | Logs in to the shared demo student account; 404 if `create_demo.py` hasn't been run *(added 2027-01-01)* |
 
 
 Draft suite types return 404 to everyone except admins.
@@ -514,7 +515,7 @@ The accuracy note on every facts page: "Measured by {measured_by} on {measured_o
 ### 7.2 JSON API (`api.py`, Grace)
 
 
-All responses are JSON. Errors are `{"error": "message for a person"}` with status 400 (bad input), 401 (not logged in), 403 (not yours), or 404. Every write endpoint requires `Content-Type: application/json` and a logged-in session.
+All responses are JSON. Errors are `{"error": "message for a person"}` with status 400 (bad input), 401 (not logged in), 403 (not yours), or 404. Every write endpoint requires `Content-Type: application/json` and a logged-in session. *(Added 2027-01-01.)* Every POST, PUT and DELETE also needs the session's CSRF token in an `X-CSRF-Token` header, which `apiFetch()` adds; without it the answer is 400.
 
 
 | Method | Route | Access | Request → Response |
@@ -574,7 +575,9 @@ The builder form posts the geometry as a hidden JSON field built by `builder/mai
 - `admin_required`: logged in and `role = 'admin'`, else 403 apology.
 - `current_user()`: the users row for `session["user_id"]`, or `None`.
 - Admins are created only by `create_admin.py`, never through the website.
-- `app.config`: `SESSION_PERMANENT = False`, `SESSION_TYPE = "filesystem"`, `SESSION_COOKIE_SAMESITE = "Lax"`, and a random `SECRET_KEY` read from the environment with a development fallback.
+- `app.config`: `SESSION_PERMANENT = False`, `SESSION_TYPE = "cachelib"` (files in `flask_session/`, at an absolute path), `SESSION_COOKIE_SAMESITE = "Lax"`, and a random `SECRET_KEY` read from the environment with a development fallback.
+- *(Added 2027-01-01.)* `CRIMSON3D_PRODUCTION=1` refuses the fallback key, turns debug off and makes the cookie HTTPS-only.
+- *(Added 2027-01-01.)* `csrf.py` checks a token on every POST, PUT, PATCH and DELETE in the app. HTML forms send it as a hidden `csrf_token` field.
 
 
 ---
@@ -914,7 +917,7 @@ These need a human decision. Claude Code should ask rather than guess.
 
 - Real dorms and suite types to seed beyond Demo Hall, once measured.
 - Measured sizes of the Harvard-issued furniture (replace the placeholders).
-- Whether to deploy publicly (Best tier) and where.
+- ~~Whether to deploy publicly (Best tier) and where.~~ *(Decided 2027-01-01: a portfolio demo on PythonAnywhere's free tier, with only the invented Demo Hall suites.)*
 - The final project name, if it changes from Crimson3D.
 
 

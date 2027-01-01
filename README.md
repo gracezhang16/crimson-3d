@@ -82,10 +82,11 @@ The passwords are random and **change every time you rebuild**, so copy them fro
 
 **There is nothing you need to configure.** There are no API keys, and the defaults work in cs50.dev and on a laptop.
 
-Two optional environment variables exist, and you can ignore both while grading:
+Three optional environment variables exist, and you can ignore them while grading:
 
-- `SECRET_KEY` signs the login cookie. Without it, the app uses a built-in development key, which is fine locally. Set a real one only if the site were deployed publicly.
-- `CRIMSON3D_DB` sets the database location (default `sqlite:///crimson3d.db`). Only our tests change it.
+- `SECRET_KEY` is Flask's secret key. Without it, the app uses a built-in development key, which is fine locally. A public site must set a real one.
+- `CRIMSON3D_DB` sets the database location (default: `crimson3d.db` in the project folder). Our tests use it, and a deployed site can.
+- `CRIMSON3D_PRODUCTION=1` is only for a public site. The app then refuses to start without a real `SECRET_KEY`, turns debug off, and sends the login cookie over HTTPS only.
 
 ## Running
 

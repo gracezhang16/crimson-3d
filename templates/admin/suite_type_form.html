@@ -47,6 +47,7 @@
     <form id="room-type-form" method="post" novalidate
           action="{{ url_for('admin.edit_suite_type', type_id=suite_type.id) if suite_type else url_for('admin.new_suite_type') }}"
           data-geometry="{{ geometry_text }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="geometry" value="">
 
         <div class="row g-4">
@@ -297,11 +298,13 @@
                 {% if suite_type.status == "published" %}
                     <p class="mb-2">Students can find and open this suite type.</p>
                     <form action="{{ url_for('admin.unpublish_suite_type', type_id=suite_type.id) }}" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn btn-outline-secondary">Unpublish (back to draft)</button>
                     </form>
                 {% else %}
                     <p class="mb-2">Only admins can see this draft. Publishing uses the last <em>saved</em> version.</p>
                     <form action="{{ url_for('admin.publish_suite_type', type_id=suite_type.id) }}" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn btn-success">Publish</button>
                     </form>
                 {% endif %}

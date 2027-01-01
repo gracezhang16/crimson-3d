@@ -38,6 +38,7 @@
                                         {% for student in room.students %}
                                             <form class="d-flex align-items-center gap-1 mb-1" method="post"
                                                   action="{{ url_for('admin.unassign_suite', suite_id=room.id) }}">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                                 <input type="hidden" name="user_id" value="{{ student.id }}">
                                                 <span class="small">{{ student.email }}</span>
                                                 <button type="submit" class="btn btn-sm btn-link text-danger p-0 ms-1"
@@ -51,6 +52,7 @@
                                     <td>
                                         {% if room.students | length < room.capacity %}
                                             <form class="d-flex gap-1" method="post" action="{{ url_for('admin.assign_suite', suite_id=room.id) }}">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                                 <label class="visually-hidden" for="email-{{ room.id }}">Student email for {{ room.dorm_name }} {{ room.number }}</label>
                                                 <input id="email-{{ room.id }}" name="email" type="email" class="form-control form-control-sm"
                                                        placeholder="student@example.com" required>
@@ -73,6 +75,7 @@
         <div class="col-lg-4">
             <h2 class="h5">Add a suite</h2>
             <form method="post" action="{{ url_for('admin.suites') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="mb-3">
                     <label for="suite_type_id" class="form-label">Suite type</label>
                     {# <optgroup> groups the options under each dorm's name. The room's

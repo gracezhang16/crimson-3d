@@ -9,24 +9,41 @@ app here. We use three so each teammate edits a different file:
 
 import os
 
+from cachelib.file import FileSystemCache
 from flask import Flask, request
 from flask_session import Session
 
 from admin import admin
 from api import api
+from config import SESSION_DIR
+from csrf import init_csrf
 from helpers import current_user, json_error
 from pages import pages
 
 app = Flask(__name__)
 
 # Sessions are stored on disk (in flask_session/), as in CS50 Finance.
-# SECRET_KEY signs the session cookie; set a real one in the environment for
-# anything public. The fallback is only for development.
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-not-secret")
+# SESSION_DIR is an absolute path, so it doesn't depend on where the server
+# was started. cachelib is the library Flask-Session itself uses for files.
+DEV_SECRET_KEY = "dev-only-not-secret"  # public, so never used in production
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or DEV_SECRET_KEY
 app.config["SESSION_PERMANENT"] = False
-app.config["SESSION_TYPE"] = "filesystem"
+app.config["SESSION_TYPE"] = "cachelib"
+app.config["SESSION_CACHELIB"] = FileSystemCache(str(SESSION_DIR))
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+# The public site sets CRIMSON3D_PRODUCTION=1 in its WSGI file. Then a
+# missing or public key stops the site from starting, rather than leaving it
+# quietly unsafe; the debugger is off whatever FLASK_DEBUG says, because it lets
+# visitors run code; and the login cookie is only ever sent over HTTPS.
+app.config["PRODUCTION"] = os.environ.get("CRIMSON3D_PRODUCTION") == "1"
+if app.config["PRODUCTION"]:
+    if app.config["SECRET_KEY"] == DEV_SECRET_KEY:
+        raise RuntimeError("Set SECRET_KEY to a long random value before running in production.")
+    app.debug = False
+    app.config["SESSION_COOKIE_SECURE"] = True
 Session(app)
+init_csrf(app)  # checks every POST, PUT, PATCH and DELETE (csrf.py)
 
 app.register_blueprint(pages)
 app.register_blueprint(api, url_prefix="/api")

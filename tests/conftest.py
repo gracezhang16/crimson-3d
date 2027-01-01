@@ -49,5 +49,8 @@ def client():
     """A Flask test client: makes requests to the app without running a server."""
     from app import app
     app.config["TESTING"] = True
+    # Most tests check what a route does, so they skip the CSRF token.
+    # tests/test_csrf.py switches the check back on and tests it on every route.
+    app.config["CSRF_ENABLED"] = False
     with app.test_client() as test_client:
         yield test_client

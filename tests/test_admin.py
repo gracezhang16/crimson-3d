@@ -239,7 +239,7 @@ def test_saved_draft_opens_in_the_planner_for_admins_only(client):
     type_id = db.execute("SELECT id FROM suite_types WHERE name = 'L-shaped single'")[0]["id"]
     assert client.get(f"/plan/{type_id}").status_code == 200
     assert client.get(f"/api/types/{type_id}").get_json()["geometry"] == L_ROOM
-    client.get("/logout")
+    client.post("/logout")
     assert client.get(f"/plan/{type_id}").status_code == 404
 
 
@@ -312,7 +312,7 @@ def test_publish_and_unpublish(client):
     response = client.post(f"/admin/types/{type_id}/publish")
     assert response.status_code == 302
     assert db.execute("SELECT status FROM suite_types WHERE id = ?", type_id)[0]["status"] == "published"
-    client.get("/logout")
+    client.post("/logout")
     assert client.get(f"/types/{type_id}").status_code == 200   # students can see it now
 
     admin_id = db.execute("SELECT id FROM users WHERE role = 'admin'")[0]["id"]
@@ -492,7 +492,7 @@ def test_save_default_layout_is_what_visitors_see(client):
     response = admin_client(client).put(f"/admin/api/types/{single}/default-layout", json={"placements": new})
     assert response.status_code == 200
     assert response.get_json()["ok"] is True
-    client.get("/logout")
+    client.post("/logout")
     assert client.get(f"/api/types/{single}").get_json()["default_layout"]["placements"] == new
 
 

@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{% endblock %} · Crimson3D</title>
+    {# The CSRF token (csrf.py) for apiFetch() in static/js/shared/api.js. Only
+       logged-in users save anything, so visitors get no token here. #}
+    {% if user %}<meta name="csrf-token" content="{{ csrf_token() }}">{% endif %}
     {# A tiny crimson square as the tab icon, written into the page so browsers
        don't request /favicon.ico (a 404 shows as an error in the console). #}
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23a51c30'/%3E%3C/svg%3E">
@@ -70,7 +73,13 @@
                 <ul class="navbar-nav">
                     {% if user %}
                         <li class="nav-item"><span class="navbar-text me-md-3">{{ user.email }}</span></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ url_for('pages.logout') }}">Log out</a></li>
+                        {# Logging out changes something, so it is a POST form, not a link. #}
+                        <li class="nav-item">
+                            <form action="{{ url_for('pages.logout') }}" method="post">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="nav-link">Log out</button>
+                            </form>
+                        </li>
                     {% else %}
                         <li class="nav-item"><a class="nav-link" href="{{ url_for('pages.register') }}">Register</a></li>
                         <li class="nav-item"><a class="nav-link" href="{{ url_for('pages.login') }}">Log in</a></li>

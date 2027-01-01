@@ -7,7 +7,7 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from geometry import signed_area
-from helpers import (VISIBLE_TYPE, apology, check_new_account, db, login_required,
+from helpers import (DEMO_EMAIL, VISIBLE_TYPE, apology, check_new_account, db, login_required,
                      normalize_email, viewer_is_admin)
 
 pages = Blueprint("pages", __name__)
@@ -385,11 +385,26 @@ def register():
     return redirect("/")
 
 
+def demo_user():
+    """Return the demo account's row (id), or None if there isn't one.
+
+    Only a student counts: if someone ever made this account an admin, the
+    button must not let the public in.
+    """
+    rows = db.execute("SELECT id FROM users WHERE email = ? AND role = 'student'", DEMO_EMAIL)
+    return rows[0] if rows else None
+
+
+def login_form(**values):
+    """Render the login page, with the "Try the demo" button if the account exists."""
+    return render_template("login.html", has_demo=demo_user() is not None, **values)
+
+
 @pages.route("/login", methods=["GET", "POST"])
 def login():
     """Show the login form, or log a user in."""
     if request.method == "GET":
-        return render_template("login.html")
+        return login_form()
 
     # Forget any previous user before checking the new one (as in CS50 Finance).
     session.clear()
@@ -402,13 +417,25 @@ def login():
     # doesn't reveal which emails have accounts.
     if len(rows) != 1 or not check_password_hash(rows[0]["hash"], password):
         error = "Wrong email or password."
-        return render_template("login.html", error=error, email=email), 403
+        return login_form(error=error, email=email), 403
 
     session["user_id"] = rows[0]["id"]
     return redirect("/")
 
 
-@pages.route("/logout")
+@pages.route("/demo-login", methods=["POST"])
+def demo_login():
+    """Log a visitor in to the shared demo account (create_demo.py), no password needed."""
+    user = demo_user()
+    if user is None:
+        return apology("There is no demo account on this site.", 404)
+    session.clear()
+    session["user_id"] = user["id"]
+    flash("You're using the shared demo account. Open My suite or My layouts to start.")
+    return redirect("/")
+
+
+@pages.route("/logout", methods=["POST"])
 def logout():
     """Log the user out and go back to the home page."""
     session.clear()

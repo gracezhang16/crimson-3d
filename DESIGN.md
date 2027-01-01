@@ -111,7 +111,7 @@ Suites are built in the admin builder, exported to `seed/suites/*.json` by `expo
 **Tradeoff:** accounts and saved layouts aren't exported, so a rebuild loses them.
 
 **What we left out:**
-- CSRF tokens. We rely on `SameSite=Lax` cookies, as CS50 Finance does, instead of adding Flask-WTF.
+- CSRF tokens, in the version we submitted: it relied on `SameSite=Lax` cookies, as CS50 Finance does. We added them (`csrf.py`) on 2027-01-01 for the public demo.
 - Angled walls. The builder allows right angles only.
 - A hinge side for doors. Adding one would change the contract, so doors always hinge on the left as seen from inside.
 
@@ -138,7 +138,7 @@ A smaller lesson came from our Canaday suite, whose windows drew almost on the f
 - Door hinge sides and angled walls.
 - A way to move furniture between rooms without the Shift key, for keyboard and phone users.
 - Real 3D furniture models and 360° photos.
-- A side-by-side layout comparison, and a public deployment with CSRF protection.
+- A side-by-side layout comparison.
 
 ## AI disclosure
 

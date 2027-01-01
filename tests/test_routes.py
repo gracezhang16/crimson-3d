@@ -164,7 +164,7 @@ def test_login_with_unknown_email_gives_same_message(client):
 def test_logout_clears_session(client):
     register(client)
     assert logged_in_id(client) is not None
-    response = client.get("/logout")
+    response = client.post("/logout")
     assert response.status_code == 302
     assert logged_in_id(client) is None
     assert "Log in" in client.get("/").get_data(as_text=True)
