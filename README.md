@@ -16,6 +16,10 @@ We built a measured 3D model, not a set of 360° photos, because only a model le
 
 *Crimson3D is an unofficial student project and is not affiliated with Harvard University. The demo accounts are invented students, not real housing assignments.*
 
+## Live demo
+
+**Try it:** https://crimson3d.pythonanywhere.com. Click **Log in**, then **Try the demo**; no sign-up needed. The demo contains only our invented sample suites, and everyone shares the demo account.
+
 ## Video
 
 **Video:** https://www.youtube.com/watch?v=ADMoGf0S_sE
