@@ -537,3 +537,15 @@ Idea, for fun: real doors.
 - **What**: exporting the measured Canaday suite to `seed/` broke 10 tests in `tests/test_admin.py`. They hard-coded Demo Hall's numbers (1 dorm, 3 suite types, 3 layouts with a bed) and used "Canaday" as the name of a *new* dorm. They now compare against counts read from the test database (`count_rows`, `layouts_using`) or before/after counts, and use the invented name "Test Hall".
 - **Why**: the clean test database is built from the real `seed/`, which grows every time we export a measured suite. Tests should check the behaviour, not today's seed contents.
 - **Alternative**: a separate frozen seed folder for tests. Rejected for now: more files to keep in sync, and the real seed would then go untested.
+
+## 2027-01-01 (Public demo on PythonAnywhere)
+
+- **PythonAnywhere, not GitHub Pages**: Pages serves only static files, and the site needs Flask and a database it can write to.
+- **Samples only** (`init_db.py --samples-only`): the public site has the invented Demo Hall, not the real Canaday suite or the name of who measured it. The Canaday files stay in `seed/`. Alternative: delete them, which would lose the team's measurements.
+- **Absolute paths in `config.py`** for the database and sessions, because a host may not start the app in the project folder. It also replaces three copies of the default database URL.
+- **A production switch** (`CRIMSON3D_PRODUCTION=1`) that stops the site from starting with a missing or public `SECRET_KEY`. A warning would be easy to miss. Local use still needs no settings.
+- **Our own CSRF check** (`csrf.py`), run before every route so new ones are covered automatically. Alternative: Flask-WTF, which is well tested but a new dependency. Tests go through every route in the app.
+- **Contract change**: `apiFetch()` in `static/js/shared/api.js` sends the token as `X-CSRF-Token` on everything but GET (SPEC.md 7.2).
+- **Logout is a POST form**, because a GET link lets any other site log you out.
+- **One-click demo login** instead of a published password. The button only works while the account is a student. Everyone shares the account, so `create_demo.py` can reset it.
+- **Sample two-bedroom suite rearranged**: the futon and floor lamp stood in front of the bedroom doors, and the futon faced the wall. The fit rules missed it because a door's clear zone is only checked inside the door's own room, not on the other side of the wall.

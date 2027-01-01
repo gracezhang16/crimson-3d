@@ -54,6 +54,7 @@
                                    single-quoted attribute. #}
                                 <form class="d-inline" method="post" action="{{ url_for('admin.delete_furniture', furniture_id=item.id) }}"
                                       onsubmit='return confirm({{ ("Delete " ~ item.name ~ " from the catalog?") | tojson }})'>
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-sm btn-outline-secondary">Delete</button>
                                 </form>
                             {% endif %}

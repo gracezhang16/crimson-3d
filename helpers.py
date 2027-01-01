@@ -9,11 +9,12 @@ from functools import wraps
 from cs50 import SQL
 from flask import jsonify, redirect, render_template, session
 
+from config import database_url
 from geometry import validate_placements
 
 # Tests point CRIMSON3D_DB at a temporary file so they never touch the real
 # database (SPEC.md section 6).
-DATABASE_URL = os.environ.get("CRIMSON3D_DB", "sqlite:///crimson3d.db")
+DATABASE_URL = database_url()
 
 if not os.path.isfile(DATABASE_URL.removeprefix("sqlite:///")):
     raise RuntimeError(f"No database at {DATABASE_URL}. Run `python init_db.py` first.")
@@ -25,6 +26,9 @@ db = SQL(DATABASE_URL)
 
 
 MIN_PASSWORD_LENGTH = 6
+
+# The shared account behind the "Try the demo" button. create_demo.py makes it.
+DEMO_EMAIL = "demo@example.com"
 
 
 def normalize_email(text):

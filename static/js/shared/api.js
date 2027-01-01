@@ -9,7 +9,11 @@
  * `await` to wait for the answer. The login cookie is sent automatically
  * because the API is on the same site.
  *
- * No DOM or three.js imports, so tests/api.test.mjs can run it under node.
+ * Requests that change something also carry the page's CSRF token, which proves
+ * they came from our own page (csrf.py explains the attack this stops).
+ *
+ * No imports, and the one use of the DOM (csrfToken) is skipped when there is
+ * no page, so tests/api.test.mjs can run it under node.
  */
 
 /**
@@ -28,6 +32,10 @@ export async function apiFetch(url, { method = "GET", body } = {}) {
   if (body !== undefined) {
     request.headers["Content-Type"] = "application/json";
     request.body = JSON.stringify(body);
+  }
+
+  if (method !== "GET") {
+    request.headers["X-CSRF-Token"] = csrfToken();
   }
 
   let response;
@@ -53,6 +61,15 @@ export async function apiFetch(url, { method = "GET", body } = {}) {
     throw apiError("The server sent a reply we couldn't read.", response.status);
   }
   return data;
+}
+
+/**
+ * Read the CSRF token that layout.html puts in <meta name="csrf-token">.
+ *
+ * @returns {string} the token, or "" if there is none (logged out, or in node)
+ */
+function csrfToken() {
+  return globalThis.document?.querySelector('meta[name="csrf-token"]')?.content ?? "";
 }
 
 /**

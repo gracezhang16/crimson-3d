@@ -10,6 +10,7 @@ import { apiFetch } from "../static/js/shared/api.js";
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
+  delete globalThis.document;
   globalThis.fetch = realFetch;
 });
 
@@ -50,6 +51,22 @@ test("a body is sent as JSON with the right Content-Type", async () => {
   assert.equal(calls[0].request.method, "PUT");
   assert.equal(calls[0].request.headers["Content-Type"], "application/json");
   assert.equal(calls[0].request.body, '{"name":"Final"}');
+});
+
+test("the page's CSRF token is sent with changes, but not with GET", async () => {
+  // A stand-in for the browser's document, which node doesn't have.
+  globalThis.document = { querySelector: () => ({ content: "page-token" }) };
+  const calls = fakeFetch(jsonResponse({ ok: true }));
+  for (const method of ["POST", "PUT", "DELETE"]) {
+    globalThis.fetch = async (url, request) => {
+      calls.push({ url, request });
+      return jsonResponse({ ok: true });
+    };
+    await apiFetch("/api/layouts/3", { method });
+    assert.equal(calls.at(-1).request.headers["X-CSRF-Token"], "page-token");
+  }
+  await apiFetch("/api/layouts/3");
+  assert.equal("X-CSRF-Token" in calls.at(-1).request.headers, false);
 });
 
 test("an error reply throws the server's message and status", async () => {

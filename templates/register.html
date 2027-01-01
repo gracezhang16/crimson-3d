@@ -6,6 +6,9 @@
     <div class="mx-auto narrow-form">
         <h1 class="h3 mb-3">Create an account</h1>
         <p class="text-body-secondary">An account lets you save layouts and share them.</p>
+        {% if config.PRODUCTION %}
+            <p class="small">This is a portfolio demo, so please use a made-up email and a password you don't use anywhere else.</p>
+        {% endif %}
 
         {% if error %}
             <div class="alert alert-danger" role="alert">{{ error }}</div>
@@ -14,6 +17,7 @@
         {# autocomplete values tell password managers what each field is:
            "new-password" offers to generate and save a strong password. #}
         <form action="{{ url_for('pages.register') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="mb-3">
                 <label for="email" class="form-label">Email</label>
                 <input id="email" name="email" type="email" class="form-control"

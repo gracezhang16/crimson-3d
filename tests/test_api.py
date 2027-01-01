@@ -474,7 +474,7 @@ def test_share_link_round_trip(client, single):
     assert client.post(f"/api/layouts/{layout_id}/share").get_json()["share_url"] == share_url
     assert client.get(f"/api/layouts/{layout_id}").get_json()["share_url"] == share_url
 
-    client.get("/logout")
+    client.post("/logout")
     shared = client.get(f"/api/share/{token}")
     assert shared.status_code == 200
     data = shared.get_json()
@@ -501,7 +501,7 @@ def test_only_the_owner_can_share(client, single):
     log_in(client, email="other@example.com")
     assert client.post(f"/api/layouts/{layout_id}/share").status_code == 403
     assert client.delete(f"/api/layouts/{layout_id}/share").status_code == 403
-    client.get("/logout")
+    client.post("/logout")
     assert client.post(f"/api/layouts/{layout_id}/share").status_code == 401
 
 

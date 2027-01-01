@@ -3,9 +3,10 @@
 Usage:
     python init_db.py                # schema + seed/ only
     python init_db.py --demo-users   # also three invented student accounts
+    python init_db.py --samples-only # only the invented Demo Hall suites, no real dorms
 
 WARNING: this deletes the existing database first. The database path comes
-from the CRIMSON3D_DB environment variable (default sqlite:///crimson3d.db),
+from the CRIMSON3D_DB environment variable (default: crimson3d.db in this folder),
 the same one helpers.py uses, so tests can build a throwaway copy.
 
 seed/ is what `python export_rooms.py` writes, so the two together rebuild a
@@ -14,7 +15,6 @@ site with every real suite measured so far.
 
 import argparse
 import json
-import os
 import secrets
 import sqlite3
 import sys
@@ -23,6 +23,7 @@ from pathlib import Path
 from cs50 import SQL
 from werkzeug.security import generate_password_hash
 
+from config import database_url
 from geometry import validate_suite
 
 ROOT = Path(__file__).parent
@@ -39,15 +40,16 @@ DEMO_ACCOUNTS = [  # (email, suite number or None for "not assigned yet")
     ("demo3@example.com", None),
 ]
 
-DEFAULT_URL = "sqlite:///crimson3d.db"
 SQLITE_PREFIX = "sqlite:///"
 
 
-def build_database(url, seed_dir=SEED_DIR, demo_users=False):
+def build_database(url, seed_dir=SEED_DIR, demo_users=False, samples_only=False):
     """Delete the database at `url`, recreate it from schema.sql, and load `seed_dir`.
 
     With demo_users=True, also add the showcase accounts and return them as a
     list of (email, password, suite number or None); otherwise return [].
+    With samples_only=True, load only the invented Demo Hall, for a public demo
+    that should not show real measured rooms.
     """
     if not url.startswith(SQLITE_PREFIX):
         sys.exit(f"Expected a {SQLITE_PREFIX}... database URL, got {url!r}")
@@ -63,22 +65,26 @@ def build_database(url, seed_dir=SEED_DIR, demo_users=False):
 
     db = SQL(url)
     seed_dir = Path(seed_dir)
-    load_dorms(db, seed_dir / "dorms.json")
+    only_dorm = DEMO_DORM if samples_only else None
+    load_dorms(db, seed_dir / "dorms.json", only_dorm)
     slugs = load_furniture(db, seed_dir / "furniture.json")
     for suite_file in sorted((seed_dir / "suites").glob("*.json")):
-        load_suite_type(db, suite_file, slugs)
+        load_suite_type(db, suite_file, slugs, only_dorm)
     return add_demo_users(db) if demo_users else []
 
 
-def load_dorms(db, dorms_file):
+def load_dorms(db, dorms_file, only_dorm=None):
     """Insert the dorms with their yard and description, if the file exists.
 
     Suite files name their dorm too, so a dorm missing here is still created
-    (with no yard or description) by load_suite_type.
+    (with no yard or description) by load_suite_type. If only_dorm is given,
+    every other dorm is skipped.
     """
     if not dorms_file.exists():
         return
     for dorm in json.loads(dorms_file.read_text()):
+        if only_dorm and dorm["name"] != only_dorm:
+            continue
         db.execute(
             "INSERT INTO dorms (name, yard, description) VALUES (?, ?, ?)",
             dorm["name"], dorm.get("yard"), dorm.get("description"),
@@ -99,9 +105,14 @@ def load_furniture(db, furniture_file):
     return slugs
 
 
-def load_suite_type(db, room_file, slugs):
-    """Insert one seed/suites/*.json file: its dorm (if new), suite type and default layout."""
+def load_suite_type(db, room_file, slugs, only_dorm=None):
+    """Insert one seed/suites/*.json file: its dorm (if new), suite type and default layout.
+
+    If only_dorm is given, a suite in any other dorm is skipped.
+    """
     room = json.loads(room_file.read_text())
+    if only_dorm and room["dorm"] != only_dorm:
+        return
 
     # Refuse to load a suite the planner could not draw.
     errors = validate_suite(room["geometry"])
@@ -203,7 +214,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build a fresh database from schema.sql and seed/.")
     parser.add_argument("--demo-users", action="store_true",
                         help="also add three invented student accounts for the showcase")
+    parser.add_argument("--samples-only", action="store_true",
+                        help="load only the invented Demo Hall suites, for a public demo")
     options = parser.parse_args()
-    accounts = build_database(os.environ.get("CRIMSON3D_DB", DEFAULT_URL), demo_users=options.demo_users)
+    accounts = build_database(database_url(), demo_users=options.demo_users,
+                              samples_only=options.samples_only)
     if accounts:
         print_demo_users(accounts)
